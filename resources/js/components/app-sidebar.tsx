@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { FolderGit2, History, LayoutGrid, Radio } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,6 +14,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { teamPath } from '@/lib/inspections';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -23,24 +24,31 @@ export function AppSidebar() {
         ? dashboard(page.props.currentTeam.slug)
         : '/';
 
+    const teamSlug = page.props.currentTeam?.slug;
+
     const mainNavItems: NavItem[] = [
         {
-            title: 'Dashboard',
+            title: 'Tablero general',
             href: dashboardUrl,
             icon: LayoutGrid,
+        },
+        {
+            title: 'En vivo',
+            href: teamPath(teamSlug, 'live'),
+            icon: Radio,
+        },
+        {
+            title: 'Historial',
+            href: teamPath(teamSlug, 'inspections'),
+            icon: History,
         },
     ];
 
     const footerNavItems: NavItem[] = [
         {
-            title: 'Repository',
-            href: 'https://github.com/laravel/react-starter-kit',
+            title: 'Repositorio',
+            href: 'https://github.com/Murijioshavez/PBLIA',
             icon: FolderGit2,
-        },
-        {
-            title: 'Documentation',
-            href: 'https://laravel.com/docs/starter-kits#react',
-            icon: BookOpen,
         },
     ];
 

@@ -1,0 +1,20 @@
+# Mock service + public tunnel (Cloudflare Quick Tunnel).
+#
+#   cp .env.example .env      # set MOCK_PASSWORD
+#   docker compose up -d --build
+#   docker compose logs tunnel | grep trycloudflare.com    # public URL
+#
+services:
+  mock:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://mock:8000
+    depends_on:
+      - mock
+    restart: unless-stopped

@@ -1,0 +1,15 @@
+$ curl -i https://availability-new-gym-flying.trycloudflare.com/health
+HTTP/1.1 200 OK
+Content-Type: application/json
+{"status":"ok"}
+
+$ curl -i https://availability-new-gym-flying.trycloudflare.com/info
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+WWW-Authenticate: Basic realm="imacasa"
+{"detail":"Unauthorized"}
+
+$ curl -i -u imacasa:******** https://availability-new-gym-flying.trycloudflare.com/info
+HTTP/1.1 200 OK
+Content-Type: application/json
+{"equipo":"Sofas","estacion":"PC08 - Enderezado","version":"1.0.0","timestamp":"2026-11-11T06:44:31.337325+00:00"}

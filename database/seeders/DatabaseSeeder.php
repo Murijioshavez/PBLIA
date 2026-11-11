@@ -15,11 +15,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(StationCatalogSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Demo account for the class presentation (change it outside the demo).
+        if (! User::where('email', 'inspector@imacasa.test')->exists()) {
+            User::factory()->create([
+                'name' => 'Inspector Demo',
+                'email' => 'inspector@imacasa.test',
+                'password' => env('DEMO_USER_PASSWORD', 'imacasa2026'),
+            ]);
+        }
+
+        $this->call(DemoInspectionSeeder::class);
     }
 }
