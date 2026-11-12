@@ -1,8 +1,13 @@
-# Mock service + public tunnel (Cloudflare Quick Tunnel).
+# Mock service + public tunnel.
 #
-#   cp .env.example .env      # set MOCK_PASSWORD
+#   cp .env.example .env      # set MOCK_PASSWORD, NGROK_AUTHTOKEN, NGROK_DOMAIN
 #   docker compose up -d --build
-#   docker compose logs tunnel | grep trycloudflare.com    # public URL
+#
+# Public URL (fixed, survives restarts): https://<NGROK_DOMAIN>
+#
+# Fallback without an ngrok account (random URL that changes on restart):
+#   docker compose --profile quick up -d mock quick-tunnel
+#   docker compose logs quick-tunnel    # https://*.trycloudflare.com
 #
 services:
   mock:
@@ -12,9 +17,21 @@ services:
       - "8000:8000"
     restart: unless-stopped
 
+  # ngrok with the free static domain: the URL never changes, so the PC can
+  # be turned off and on before the class without touching the report.
   tunnel:
+    image: ngrok/ngrok:latest
+    command: http mock:8000 --url=${NGROK_DOMAIN} --log=stdout
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
+    depends_on:
+      - mock
+    restart: unless-stopped
+
+  quick-tunnel:
     image: cloudflare/cloudflared:latest
     command: tunnel --no-autoupdate --url http://mock:8000
     depends_on:
       - mock
+    profiles: ["quick"]
     restart: unless-stopped

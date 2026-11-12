@@ -9,18 +9,27 @@ $root = Split-Path $PSScriptRoot -Parent
 $envFile = Join-Path $root 'mock-service\.env'
 $password = ((Get-Content $envFile | Where-Object { $_ -match '^MOCK_PASSWORD=' }) -split '=', 2)[1]
 
-# URL actual del tunel (cambia si se reinicia el contenedor)
-Push-Location (Join-Path $root 'mock-service')
-$logs = docker compose logs tunnel 2>&1 | Out-String
-Pop-Location
-$url = ([regex]::Matches($logs, 'https://[a-z0-9-]+\.trycloudflare\.com') | Select-Object -Last 1).Value
+# URL del tunel: dominio fijo de ngrok si esta configurado; si no, la URL
+# aleatoria del Quick Tunnel de Cloudflare (cambia al reiniciar).
+$domain = ((Get-Content $envFile | Where-Object { $_ -match '^NGROK_DOMAIN=' }) -split '=', 2)[1]
+if ($domain) {
+    $url = 'https://' + $domain.Trim().Trim('"').Replace('https://', '').TrimEnd('/')
+} else {
+    Push-Location (Join-Path $root 'mock-service')
+    $logs = docker compose logs quick-tunnel 2>&1 | Out-String
+    Pop-Location
+    $url = ([regex]::Matches($logs, 'https://[a-z0-9-]+\.trycloudflare\.com') | Select-Object -Last 1).Value
+}
 if (-not $url) { throw 'No se encontro la URL del tunel. Esta corriendo docker compose?' }
 
 $curl = (Get-Content (Join-Path $PSScriptRoot 'evidencia-curl.txt') -Raw -Encoding utf8)
 $curl = [System.Net.WebUtility]::HtmlEncode($curl.TrimEnd())
 
 $html = Get-Content (Join-Path $PSScriptRoot 'reporte.html') -Raw -Encoding utf8
-$html = $html.Replace('{{INTEGRANTES}}', [System.Net.WebUtility]::HtmlEncode($Integrantes)).
+# Un integrante por linea (separados por coma en el parametro)
+$members = ($Integrantes -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ } |
+    ForEach-Object { '<li>' + [System.Net.WebUtility]::HtmlEncode($_) + '</li>' }) -join "`n"
+$html = $html.Replace('{{INTEGRANTES}}', $members).
               Replace('{{TUNNEL_URL}}', $url).
               Replace('{{MOCK_PASSWORD}}', $password).
               Replace('{{CURL_EVIDENCE}}', $curl)

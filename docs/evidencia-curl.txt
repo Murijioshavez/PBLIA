@@ -1,15 +1,15 @@
-$ curl -i https://availability-new-gym-flying.trycloudflare.com/health
+$ curl -i https://mushily-brim-hydroxide.ngrok-free.dev/health
 HTTP/1.1 200 OK
 Content-Type: application/json
 {"status":"ok"}
 
-$ curl -i https://availability-new-gym-flying.trycloudflare.com/info
+$ curl -i https://mushily-brim-hydroxide.ngrok-free.dev/info
 HTTP/1.1 401 Unauthorized
 Content-Type: application/json
-WWW-Authenticate: Basic realm="imacasa"
+Www-Authenticate: Basic realm="imacasa"
 {"detail":"Unauthorized"}
 
-$ curl -i -u imacasa:******** https://availability-new-gym-flying.trycloudflare.com/info
+$ curl -i -u imacasa:******** https://mushily-brim-hydroxide.ngrok-free.dev/info
 HTTP/1.1 200 OK
 Content-Type: application/json
-{"equipo":"Sofas","estacion":"PC08 - Enderezado","version":"1.0.0","timestamp":"2026-11-11T06:44:31.337325+00:00"}
+{"equipo":"Sofas","estacion":"PC08 - Enderezado","version":"1.0.0","timestamp":"2026-11-12T04:55:20.437767+00:00"}

@@ -3,7 +3,7 @@
 Equipo **Sofás** · Estación **PC08 Enderezado**. La UI cubre las tres estaciones (PC08, PC10, PC12).
 
 - `app/`, `resources/js/`: aplicación Laravel 13 + Inertia + React (login, tablero general, vista en vivo, historial).
-- `mock-service/`: servicio mock en Docker (`/health`, `/info`) + túnel Cloudflare para la prueba en vivo.
+- `mock-service/`: servicio mock en Docker (`/health`, `/info`) + túnel ngrok con URL fija para la prueba en vivo.
 - `docs/CP1_reporte.md`: contenido del reporte del checkpoint 1.
 
 ## Levantar la app
@@ -57,10 +57,11 @@ La API rechaza (422) defectos de otra estación y defectos que se miden con inst
 
 ```bash
 cd mock-service
-cp .env.example .env              # definir MOCK_PASSWORD
-docker compose up -d --build
-docker compose logs tunnel        # URL https://*.trycloudflare.com
+cp .env.example .env              # definir MOCK_PASSWORD, NGROK_AUTHTOKEN y NGROK_DOMAIN
+docker compose up -d --build      # URL fija: https://<NGROK_DOMAIN>
 ```
+
+Sin cuenta de ngrok (URL aleatoria que cambia al reiniciar): `docker compose --profile quick up -d mock quick-tunnel` y luego `docker compose logs quick-tunnel`.
 
 Las pruebas:
 

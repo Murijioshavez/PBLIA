@@ -28,7 +28,9 @@
   .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; }
   .cover .box { border: 1px solid #c9d2dc; border-radius: 8px; padding: 14px 18px; margin-top: 18px; font-size: 11pt; }
   .cover .box div { margin: 5px 0; }
-  .fill { }
+  .members { list-style: none; margin: 3px 0 0 14px; padding: 0; }
+  .members li { margin: 2px 0; }
+  .cover pre.cmd { font-size: 8.6pt; margin: 4px 0 8px; }
   figure { margin: 6px 0 10px; break-inside: avoid; }
   figure img { width: 100%; border: 1px solid #c9d2dc; border-radius: 4px; }
   figcaption { font-size: 8pt; color: #5b6672; margin-top: 2px; }
@@ -46,12 +48,21 @@
   <p style="font-size:12pt">Estación <b>PC08 — Enderezado</b> · Subgrupo 1</p>
   <div class="box">
     <div><b>Equipo:</b> Sofás</div>
-    <div><b>Integrantes:</b> <span class="fill">{{INTEGRANTES}}</span></div>
+    <div><b>Integrantes:</b>
+      <ul class="members">{{INTEGRANTES}}</ul>
+    </div>
     <div><b>Estación:</b> PC08 — Enderezado</div>
-    <div><b>URL del túnel:</b> <code>{{TUNNEL_URL}}</code></div>
+    <div><b>URL del túnel (fija):</b> <code>{{TUNNEL_URL}}</code></div>
     <div><b>Credenciales de prueba para <code>/info</code> (HTTP Basic):</b> usuario <code>imacasa</code> · contraseña <code>{{MOCK_PASSWORD}}</code></div>
-    <div style="font-size:9.5pt" class="muted">Prueba: <code>curl -i -u imacasa:{{MOCK_PASSWORD}} {{TUNNEL_URL}}/info</code></div>
     <div><b>Repositorio:</b> https://github.com/Murijioshavez/PBLIA</div>
+    <div style="margin-top:12px"><b>Prueba en vivo</b> <span class="muted">(Linux/macOS o Git Bash: <code>curl</code>)</span></div>
+    <pre class="cmd">curl -i {{TUNNEL_URL}}/health
+curl -i {{TUNNEL_URL}}/info
+curl -i -u imacasa:{{MOCK_PASSWORD}} {{TUNNEL_URL}}/info</pre>
+    <div><b>Desde PowerShell en Windows</b> <span class="muted">(ahí <code>curl</code> es otro comando; usar <code>curl.exe</code>)</span></div>
+    <pre class="cmd">curl.exe -i {{TUNNEL_URL}}/health
+curl.exe -i {{TUNNEL_URL}}/info
+curl.exe -i -u imacasa:{{MOCK_PASSWORD}} {{TUNNEL_URL}}/info</pre>
   </div>
 </section>
 
@@ -307,8 +318,9 @@ CMD ["uvicorn", "app:app", "--host", "0.0.0.0",
      "--port", "8000", "--proxy-headers"]</pre>
 <p><b>Comando de ejecución</b> (servicio y túnel con Docker Compose):</p>
 <pre>cd mock-service
-docker compose up -d --build
-docker compose logs tunnel   # URL *.trycloudflare.com</pre>
+cp .env.example .env   # MOCK_PASSWORD, NGROK_AUTHTOKEN,
+                       # NGROK_DOMAIN
+docker compose up -d --build</pre>
 </div>
 <div>
 <p><b>Evidencia: salida real de <code>curl -i</code> por el túnel</b> (sin cabeceras irrelevantes; contraseña oculta):</p>
@@ -323,11 +335,12 @@ docker compose logs tunnel   # URL *.trycloudflare.com</pre>
       <li>Limitación: las credenciales van en cada petición y no expiran. Por eso la API real usa tokens <i>Bearer</i> por dispositivo y sesiones para los usuarios.</li>
     </ul>
   </li>
-  <li><b>Túnel: Cloudflare Quick Tunnel.</b>
+  <li><b>Túnel: ngrok con dominio estático gratuito.</b>
     <ul>
-      <li>No requiere cuenta ni abrir puertos, y da HTTPS automático.</li>
-      <li>Limitación: la URL es aleatoria y cambia si se reinicia el contenedor, así que debe quedar corriendo durante la clase.</li>
-      <li>Para producción: un <i>named tunnel</i> con dominio propio.</li>
+      <li>Da HTTPS automático y la conexión es saliente, así que no hay que abrir puertos.</li>
+      <li><b>La URL es fija:</b> sobrevive a reinicios de la PC o del contenedor, así que la URL de la portada siempre es válida. Docker la vuelve a levantar sola al iniciar.</li>
+      <li>Se descartó el Quick Tunnel de Cloudflare (queda como respaldo en el <code>docker-compose.yml</code>) porque su URL es aleatoria y cambia en cada reinicio.</li>
+      <li>Para producción en planta se propone Cloudflare Tunnel con dominio propio (sección 3).</li>
     </ul>
   </li>
 </ul>
