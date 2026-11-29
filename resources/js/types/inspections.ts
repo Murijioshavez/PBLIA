@@ -30,6 +30,16 @@ export type InspectionMeta = {
     measured_mm?: number;
     tolerance_mm?: number;
     anomaly_score?: number;
+    // Real inference service (mode b)
+    mode?: 'a' | 'b' | 'c';
+    detections?: {
+        bbox: [number, number, number, number]; // normalised 0..1
+        bbox_px: [number, number, number, number];
+        score: number;
+    }[];
+    threshold?: number;
+    data_version?: string;
+    image_size?: [number, number];
 };
 
 export type InspectionCard = {

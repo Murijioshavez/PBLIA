@@ -1,4 +1,13 @@
-import type { Viability } from '@/types/inspections';
+import type { InspectionCard, Viability } from '@/types/inspections';
+
+/** Defect label; the real service (mode b) finds anomalies without a class. */
+export function defectLabel(item: InspectionCard): string {
+    if (item.defectType) {
+        return item.defectType.name;
+    }
+
+    return item.verdict === 'defect' ? 'Anomalía (sin clase)' : '—';
+}
 
 /** Base path of the team-scoped inspection routes. */
 export function teamPath(teamSlug: string | undefined, path: string): string {

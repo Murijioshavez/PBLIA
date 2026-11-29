@@ -52,4 +52,22 @@ return [
 
     'ingest_token' => env('INSPECTION_INGEST_TOKEN'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Inference service (Entrega 2)
+    |--------------------------------------------------------------------------
+    |
+    | Docker service exposing POST /predict (inference-service/). When the URL
+    | is set, manual uploads from the UI are classified by the real model;
+    | otherwise the deterministic mock model is used.
+    |
+    */
+
+    'inference' => [
+        'url' => env('INFERENCE_URL'),
+        'user' => env('INFERENCE_USER', 'imacasa'),
+        'password' => env('INFERENCE_PASSWORD'),
+        'timeout' => (int) env('INFERENCE_TIMEOUT', 30),
+    ],
+
 ];

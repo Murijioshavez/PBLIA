@@ -1,0 +1,266 @@
+{
+  "falla_defecto_no_detectado_rayon.jpg": {
+    "verdict": "OK",
+    "confidence": 0.8712,
+    "mode": "b",
+    "detections": [],
+    "image_size": [
+      1280,
+      960
+    ],
+    "inference_ms": 492.2,
+    "anomaly_score": 3.1746,
+    "threshold": 3.8012,
+    "model_version": "patchcore-r18-20261129-a7d80a",
+    "data_version": "data-a7d80a311c9b"
+  },
+  "falla_hoja_enderezado_marmol.jpg": {
+    "verdict": "DEFECTO",
+    "confidence": 0.8673,
+    "mode": "b",
+    "detections": [
+      {
+        "bbox": [
+          926,
+          186,
+          34,
+          105
+        ],
+        "score": 0.8673
+      },
+      {
+        "bbox": [
+          855,
+          568,
+          105,
+          199
+        ],
+        "score": 0.6899
+      },
+      {
+        "bbox": [
+          0,
+          11,
+          79,
+          128
+        ],
+        "score": 0.5894
+      },
+      {
+        "bbox": [
+          896,
+          2,
+          64,
+          90
+        ],
+        "score": 0.5697
+      },
+      {
+        "bbox": [
+          311,
+          19,
+          92,
+          54
+        ],
+        "score": 0.4415
+      }
+    ],
+    "image_size": [
+      960,
+      1280
+    ],
+    "inference_ms": 441.4,
+    "anomaly_score": 4.4165,
+    "threshold": 3.8012,
+    "model_version": "patchcore-r18-20261129-a7d80a",
+    "data_version": "data-a7d80a311c9b"
+  },
+  "falla_vista_de_canto.jpg": {
+    "verdict": "DEFECTO",
+    "confidence": 0.6113,
+    "mode": "b",
+    "detections": [
+      {
+        "bbox": [
+          799,
+          453,
+          120,
+          60
+        ],
+        "score": 0.6113
+      }
+    ],
+    "image_size": [
+      1280,
+      960
+    ],
+    "inference_ms": 495.0,
+    "anomaly_score": 3.9496,
+    "threshold": 3.8012,
+    "model_version": "patchcore-r18-20261129-a7d80a",
+    "data_version": "data-a7d80a311c9b"
+  },
+  "machete_defecto_sintetico_golpe.jpg": {
+    "verdict": "DEFECTO",
+    "confidence": 0.8756,
+    "mode": "b",
+    "detections": [
+      {
+        "bbox": [
+          480,
+          684,
+          95,
+          123
+        ],
+        "score": 0.8756
+      }
+    ],
+    "image_size": [
+      1280,
+      960
+    ],
+    "inference_ms": 341.5,
+    "anomaly_score": 4.4408,
+    "threshold": 3.8012,
+    "model_version": "patchcore-r18-20261129-a7d80a",
+    "data_version": "data-a7d80a311c9b"
+  },
+  "machete_defecto_sintetico_oxido.jpg": {
+    "verdict": "DEFECTO",
+    "confidence": 0.6766,
+    "mode": "b",
+    "detections": [
+      {
+        "bbox": [
+          425,
+          659,
+          56,
+          96
+        ],
+        "score": 0.6766
+      },
+      {
+        "bbox": [
+          661,
+          833,
+          56,
+          31
+        ],
+        "score": 0.3244
+      }
+    ],
+    "image_size": [
+      960,
+      1280
+    ],
+    "inference_ms": 434.3,
+    "anomaly_score": 4.0432,
+    "threshold": 3.8012,
+    "model_version": "patchcore-r18-20261129-a7d80a",
+    "data_version": "data-a7d80a311c9b"
+  },
+  "machete_defecto_sintetico_rayon.jpg": {
+    "verdict": "DEFECTO",
+    "confidence": 0.8549,
+    "mode": "b",
+    "detections": [
+      {
+        "bbox": [
+          367,
+          553,
+          254,
+          380
+        ],
+        "score": 0.8549
+      },
+      {
+        "bbox": [
+          360,
+          823,
+          19,
+          65
+        ],
+        "score": 0.4919
+      }
+    ],
+    "image_size": [
+      960,
+      1280
+    ],
+    "inference_ms": 477.6,
+    "anomaly_score": 4.3824,
+    "threshold": 3.8012,
+    "model_version": "patchcore-r18-20261129-a7d80a",
+    "data_version": "data-a7d80a311c9b"
+  },
+  "machete_ok.jpg": {
+    "verdict": "OK",
+    "confidence": 0.9759,
+    "mode": "b",
+    "detections": [],
+    "image_size": [
+      960,
+      1280
+    ],
+    "inference_ms": 474.1,
+    "anomaly_score": 2.5876,
+    "threshold": 3.8012,
+    "model_version": "patchcore-r18-20261129-a7d80a",
+    "data_version": "data-a7d80a311c9b"
+  },
+  "machete_ok_2.jpg": {
+    "verdict": "OK",
+    "confidence": 0.9286,
+    "mode": "b",
+    "detections": [],
+    "image_size": [
+      1280,
+      960
+    ],
+    "inference_ms": 493.9,
+    "anomaly_score": 2.9606,
+    "threshold": 3.8012,
+    "model_version": "patchcore-r18-20261129-a7d80a",
+    "data_version": "data-a7d80a311c9b"
+  },
+  "pc08_hoja_toma_a.jpg": {
+    "verdict": "OK",
+    "confidence": 0.6788,
+    "mode": "b",
+    "detections": [],
+    "image_size": [
+      960,
+      1280
+    ],
+    "inference_ms": 449.3,
+    "anomaly_score": 3.556,
+    "threshold": 3.8012,
+    "model_version": "patchcore-r18-20261129-a7d80a",
+    "data_version": "data-a7d80a311c9b"
+  },
+  "pc08_hoja_toma_b.jpg": {
+    "verdict": "DEFECTO",
+    "confidence": 0.789,
+    "mode": "b",
+    "detections": [
+      {
+        "bbox": [
+          193,
+          371,
+          83,
+          107
+        ],
+        "score": 0.789
+      }
+    ],
+    "image_size": [
+      960,
+      1280
+    ],
+    "inference_ms": 503.9,
+    "anomaly_score": 4.2335,
+    "threshold": 3.8012,
+    "model_version": "patchcore-r18-20261129-a7d80a",
+    "data_version": "data-a7d80a311c9b"
+  }
+}

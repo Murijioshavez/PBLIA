@@ -11,12 +11,14 @@ use App\Models\Inspection;
 use App\Models\Station;
 use App\Services\Inspections\InspectionRecorder;
 use App\Services\Inspections\MockInference;
+use App\Services\Inspections\RemoteInference;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 class InspectionController extends Controller
 {
@@ -76,9 +78,11 @@ class InspectionController extends Controller
     }
 
     /**
-     * Manual upload from the live view: store the photo and run the mock model.
+     * Manual upload from the live view: store the photo and classify it with
+     * the real inference service (POST /predict) or, if it is not configured,
+     * with the mock model.
      */
-    public function store(UploadInspectionRequest $request, MockInference $model, InspectionRecorder $recorder): RedirectResponse
+    public function store(UploadInspectionRequest $request, MockInference $mock, RemoteInference $remote, InspectionRecorder $recorder): RedirectResponse
     {
         $station = Station::with('defectTypes')->where('code', (string) $request->input('station'))->firstOrFail();
 
@@ -86,9 +90,19 @@ class InspectionController extends Controller
         $image = $request->file('image');
         $contents = (string) $image->get();
 
+        try {
+            $result = $remote->enabled()
+                ? $remote->infer($contents, $image->getClientOriginalName() ?: 'pieza.jpg')
+                : $mock->infer($station, $contents);
+        } catch (RuntimeException $e) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $e->getMessage()]);
+
+            return back();
+        }
+
         $inspection = $recorder->record(
             $station,
-            $model->infer($station, $contents),
+            $result,
             $contents,
             $image->guessExtension() ?? 'jpg',
             $image->getMimeType() ?? 'image/jpeg',
@@ -100,7 +114,7 @@ class InspectionController extends Controller
             'type' => $inspection->verdict === Verdict::Ok ? 'success' : 'warning',
             'message' => $inspection->verdict === Verdict::Ok
                 ? 'Pieza OK'
-                : 'Defecto: '.$inspection->defectType?->name,
+                : 'Defecto: '.($inspection->defectType?->name ?? 'anomalía detectada'),
         ]);
 
         return to_route('live', ['current_team' => $this->teamSlug($request), 'station' => $station->code]);

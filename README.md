@@ -3,8 +3,9 @@
 Equipo **Sofás** · Estación **PC08 Enderezado**. La UI cubre las tres estaciones (PC08, PC10, PC12).
 
 - `app/`, `resources/js/`: aplicación Laravel 13 + Inertia + React (login, tablero general, vista en vivo, historial).
-- `mock-service/`: servicio mock en Docker (`/health`, `/info`) + túnel ngrok con URL fija para la prueba en vivo.
-- `docs/CP1_reporte.md`: contenido del reporte del checkpoint 1.
+- `inference-service/`: **servicio de inferencia** en Docker (`/health`, `/info`, `/predict`), modelo PatchCore (alcance b: veredicto + cajas) + túnel ngrok con URL fija.
+- `.github/workflows/inference-service.yml`: CI del servicio (ruff, pytest del contrato, build Docker).
+- `docs/`: reportes (CP1 y Entrega 2) en HTML + `build-pdf.ps1` para generar los PDF.
 
 ## Levantar la app
 
@@ -53,27 +54,44 @@ curl -X POST https://<host>/api/v1/inspections \
 
 La API rechaza (422) defectos de otra estación y defectos que se miden con instrumento (por ejemplo `enconchado`).
 
-## Servicio mock + túnel
+## Servicio de inferencia + túnel (Entrega 2)
 
 ```bash
-cd mock-service
-cp .env.example .env              # definir MOCK_PASSWORD, NGROK_AUTHTOKEN y NGROK_DOMAIN
+cd inference-service
+cp .env.example .env              # definir API_PASSWORD, NGROK_AUTHTOKEN y NGROK_DOMAIN
 docker compose up -d --build      # URL fija: https://<NGROK_DOMAIN>
 ```
 
-Sin cuenta de ngrok (URL aleatoria que cambia al reiniciar): `docker compose --profile quick up -d mock quick-tunnel` y luego `docker compose logs quick-tunnel`.
+La imagen ya trae el backbone (ONNX) y el modelo promovido (`models/current`): no descarga nada al arrancar. Sin cuenta de ngrok (URL aleatoria que cambia al reiniciar): `docker compose --profile quick up -d api quick-tunnel` y luego `docker compose logs quick-tunnel`.
 
-Las pruebas:
+Las pruebas (imágenes de ejemplo en `inference-service/samples/`; en PowerShell usar `curl.exe`):
 
 ```bash
 curl -i https://<url>/health
 curl -i https://<url>/info
 curl -i -u imacasa:<password> https://<url>/info
+curl -i -u imacasa:<password> -F "file=@inference-service/samples/machete_ok.jpg" https://<url>/predict
 ```
+
+Para que la UI use el servicio real, en el `.env` de Laravel: `INFERENCE_URL=http://localhost:8000`, `INFERENCE_PASSWORD=<password>`.
+
+### Reentrenar el modelo
+
+Las fotos no están en git (se versionan con DVC en producción). Con las imágenes en `inference-service/data/images/piezas/`:
+
+```bash
+cd inference-service
+pip install -r requirements-dev.txt
+python tools/make_samples.py          # defectos sintéticos de prueba + imágenes de samples/
+python train.py --promote             # banco de memoria + umbral (10 % falsas alarmas en validación)
+python train.py --recalibrate models/<version> --target-fpr 0.05 --promote   # solo cambia el umbral
+```
+
+`tools/export_backbone.py` (requiere PyTorch) regenera `models/backbone/resnet18_l2l3.onnx`; no hace falta para servir ni para probar.
 
 ## Tests
 
 ```bash
-php artisan test                                    # Laravel (incluye tests/Feature/Inspections)
-cd mock-service && pip install -r requirements.txt httpx pytest && pytest
+php artisan test                                       # Laravel (incluye tests/Feature/Inspections)
+cd inference-service && pip install -r requirements-dev.txt && ruff check . && pytest
 ```

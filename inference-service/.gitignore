@@ -1,0 +1,12 @@
+.env
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# Images are versioned with DVC (data/images.dvc), not with git
+/data/images/
+/mlruns/
+# Only the promoted model is shipped in git; every trained version lives in
+# MLflow / the model registry.
+/models/*
+!/models/current/
+!/models/backbone/

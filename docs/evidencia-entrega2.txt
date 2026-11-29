@@ -1,0 +1,20 @@
+$ curl -i https://mushily-brim-hydroxide.ngrok-free.dev/health
+HTTP/1.1 200 OK
+Content-Type: application/json
+{"status":"ok"}
+
+$ curl -i https://mushily-brim-hydroxide.ngrok-free.dev/info
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+Www-Authenticate: Basic realm="imacasa"
+{"detail":"Unauthorized"}
+
+$ curl -i -u imacasa:******** https://mushily-brim-hydroxide.ngrok-free.dev/info
+HTTP/1.1 200 OK
+Content-Type: application/json
+{"equipo":"Sofas","estacion":"PC08 - Enderezado","version":"2.0.0","modo":"b","modelo":{"name":"patchcore-resnet18","version":"patchcore-r18-20261129-a7d80a","data_version":"data-a7d80a311c9b","trained_at":"2026-11-29T08:44:20.264033+00:00","threshold":3.801226,"train_images":79},"timestamp":"2026-11-29T09:33:54.444202+00:00"}
+
+$ curl -i -u imacasa:******** -F "file=@inference-service/samples/machete_defecto_sintetico_golpe.jpg" https://mushily-brim-hydroxide.ngrok-free.dev/predict
+HTTP/1.1 200 OK
+Content-Type: application/json
+{"verdict":"DEFECTO","confidence":0.8756,"mode":"b","detections":[{"bbox":[480,684,95,123],"score":0.8756}],"image_size":[1280,960],"inference_ms":495.1,"anomaly_score":4.4408,"threshold":3.8012,"model_version":"patchcore-r18-20261129-a7d80a","data_version":"data-a7d80a311c9b"}

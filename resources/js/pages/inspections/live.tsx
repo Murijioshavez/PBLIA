@@ -12,6 +12,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import {
+    defectLabel,
     formatDateTime,
     formatPercent,
     teamPath,
@@ -136,7 +137,7 @@ export default function Live({ stations, selected, summary, recent }: Props) {
                                             Tipo de defecto
                                         </dt>
                                         <dd className="font-medium">
-                                            {latest.defectType?.name ?? '—'}
+                                            {defectLabel(latest)}
                                         </dd>
                                         <dt className="text-muted-foreground">
                                             Confianza
@@ -253,8 +254,10 @@ export default function Live({ stations, selected, summary, recent }: Props) {
                                             </span>
                                         </div>
                                         <p className="truncate text-xs text-muted-foreground">
-                                            {item.defectType?.name ?? 'OK'} ·{' '}
-                                            {timeAgo(item.capturedAt)}
+                                            {item.verdict === 'ok'
+                                                ? 'OK'
+                                                : defectLabel(item)}{' '}
+                                            · {timeAgo(item.capturedAt)}
                                         </p>
                                     </Link>
                                 </li>

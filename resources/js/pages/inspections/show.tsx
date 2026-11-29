@@ -35,6 +35,20 @@ export default function Show({ inspection }: { inspection: InspectionCard }) {
         ['UUID', inspection.uuid],
     ];
 
+    // Traceability from the real inference service (mode b).
+    if (inspection.meta?.data_version) {
+        rows.splice(
+            4,
+            0,
+            ['Versión de datos', inspection.meta.data_version],
+            [
+                'Puntaje / umbral',
+                `${inspection.meta.anomaly_score ?? '—'} / ${inspection.meta.threshold ?? '—'}`,
+            ],
+            ['Cajas (modo b)', String(inspection.meta.detections?.length ?? 0)],
+        );
+    }
+
     if (inspection.meta?.measured_mm !== undefined) {
         rows.splice(3, 0, [
             'Medición',

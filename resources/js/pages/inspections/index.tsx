@@ -4,7 +4,12 @@ import { useMemo } from 'react';
 import { VerdictBadge } from '@/components/inspections/verdict-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatDateTime, formatPercent, teamPath } from '@/lib/inspections';
+import {
+    defectLabel,
+    formatDateTime,
+    formatPercent,
+    teamPath,
+} from '@/lib/inspections';
 import type {
     DefectTypeSummary,
     InspectionCard,
@@ -243,7 +248,7 @@ export default function History({
                                             />
                                         </td>
                                         <td className="px-4 py-2">
-                                            {item.defectType?.name ?? '—'}
+                                            {defectLabel(item)}
                                         </td>
                                         <td className="px-4 py-2 text-right tabular-nums">
                                             {formatPercent(item.confidence, 1)}
