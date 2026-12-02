@@ -47,7 +47,7 @@ class SimulateInspections extends Command
                 $inspection->captured_at->format('H:i:s'),
                 $station->code,
                 strtoupper($inspection->verdict->value),
-                $inspection->defectType?->name ?? '',
+                $inspection->defect_type_id !== null ? $inspection->defectType->name : '',
                 $inspection->confidence * 100,
             ));
 

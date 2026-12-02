@@ -52,6 +52,9 @@ return [
 
     'ingest_token' => env('INSPECTION_INGEST_TOKEN'),
 
+    // Password of the seeded demo account (inspector@imacasa.test).
+    'demo_password' => env('DEMO_USER_PASSWORD', 'imacasa2026'),
+
     /*
     |--------------------------------------------------------------------------
     | Inference service (Entrega 2)

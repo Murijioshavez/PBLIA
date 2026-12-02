@@ -81,10 +81,9 @@ class StationBoard
      */
     public function summaries(string $teamSlug): array
     {
-        return $this->stations()
+        return array_values($this->stations()
             ->map(fn (Station $station) => $this->summary($station, $teamSlug))
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
@@ -92,14 +91,13 @@ class StationBoard
      */
     public function recent(?Station $station, string $teamSlug, int $limit = 12): array
     {
-        return Inspection::query()
+        return array_values(Inspection::query()
             ->with(['station', 'defectType'])
             ->when($station, fn ($q) => $q->where('station_id', $station?->id))
             ->latest('captured_at')
             ->limit($limit)
             ->get()
             ->map(fn (Inspection $inspection) => $inspection->toCard($teamSlug))
-            ->values()
-            ->all();
+            ->all());
     }
 }

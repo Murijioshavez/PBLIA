@@ -66,6 +66,9 @@ export default defineConfig({
         ignorePatterns: [
             '.github/**',
             'composer.json',
+            // Report sources and the Python service (linted by ruff in its own workflow)
+            'docs/**',
+            'inference-service/**',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],

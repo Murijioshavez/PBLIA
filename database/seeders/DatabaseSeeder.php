@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
             User::factory()->create([
                 'name' => 'Inspector Demo',
                 'email' => 'inspector@imacasa.test',
-                'password' => env('DEMO_USER_PASSWORD', 'imacasa2026'),
+                'password' => config('inspection.demo_password'),
             ]);
         }
 

@@ -114,7 +114,7 @@ class InspectionController extends Controller
             'type' => $inspection->verdict === Verdict::Ok ? 'success' : 'warning',
             'message' => $inspection->verdict === Verdict::Ok
                 ? 'Pieza OK'
-                : 'Defecto: '.($inspection->defectType?->name ?? 'anomalía detectada'),
+                : 'Defecto: '.($inspection->defect_type_id !== null ? $inspection->defectType->name : 'anomalía detectada'),
         ]);
 
         return to_route('live', ['current_team' => $this->teamSlug($request), 'station' => $station->code]);

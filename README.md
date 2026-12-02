@@ -35,8 +35,8 @@ php artisan inspections:simulate --station=PC08 --interval=3
 **Nunca en la base de datos ni en git.**
 
 - **Disco de Laravel Filesystem.** Las imágenes van a un disco configurado con `INSPECTIONS_DISK`; la tabla `inspections` solo guarda `image_disk` e `image_path`.
-  - `local` (por defecto): `storage/app/private/inspections/...`. Es privado y no requiere `storage:link`.
-  - `s3`: Cloudflare R2, AWS S3 o MinIO. Hay que llenar las variables `AWS_*` (hay un ejemplo de R2 en `.env.example`) y ejecutar `composer require league/flysystem-aws-s3-v3`.
+    - `local` (por defecto): `storage/app/private/inspections/...`. Es privado y no requiere `storage:link`.
+    - `s3`: Cloudflare R2, AWS S3 o MinIO. Hay que llenar las variables `AWS_*` (hay un ejemplo de R2 en `.env.example`) y ejecutar `composer require league/flysystem-aws-s3-v3`.
 - **Ruta:** `inspections/{estación}/{aaaa}/{mm}/{dd}/{uuid}.{ext}`.
 - **Acceso:** se sirven solo a usuarios autenticados por `GET /{equipo}/inspections/{id}/image`. En S3 o R2 esa ruta redirige a una URL firmada de 5 minutos.
 - **Retención:** `php artisan inspections:prune-images` corre diario. Borra las imágenes OK después de 30 días y las de defecto después de 365, y conserva la fila.
