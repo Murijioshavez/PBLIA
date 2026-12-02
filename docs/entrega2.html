@@ -240,7 +240,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 </div>
 
 <h3>4.5 Prueba con hojas reales de PC08</h3>
-<p class="warn"><b>Estado al cierre.</b> El equipo no tuvo acceso a PC08 para obtener un conjunto nuevo de hojas aisladas, cenitales y etiquetadas. Las tomas previas de la visita solo sirvieron para evaluar el demo. El resultado sigue fuera del dominio de entrenamiento. La posible quemadura de las fotos 19, 21 y 22 de «otras fotos» es un supuesto, a confirmar con IMACASA.</p>
+<p class="warn"><b>Cierre de la Entrega 2.</b> El equipo no recibió un conjunto nuevo de hojas aisladas, cenitales y etiquetadas de PC08. El demo conserva el modelo vigente y las métricas de su tarjeta. Las tomas previas de la visita sirvieron para evaluar su respuesta fuera del dominio de entrenamiento. El origen de las 137 fotos y la posible quemadura de las fotos 19, 21 y 22 de «otras fotos» quedan como supuesto, a confirmar con IMACASA en un futuro piloto.</p>
 <p>Después de entrenar recibimos 14 acercamientos de la punta de una hoja de Enderezado sostenida en la guía con topes de la estación (2–3 hojas, mismo ángulo). Los pasamos por el servicio sin reentrenar: <b>8 salieron DEFECTO y 6 OK, aunque son prácticamente la misma foto de la misma hoja</b>. Las Figuras 9 y 10 son dos tomas consecutivas:</p>
 <div class="grid2">
   <figure><img src="img/entrega2/resultado_pc08_hoja_toma_a.jpg"><figcaption>Figura 9. Hoja de PC08, toma A: OK.</figcaption>
@@ -401,7 +401,8 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
   <li><b>Siguientes pasos de visión:</b> (1) reentrenar con imágenes de cabina; (2) segmentar la pieza para ignorar el fondo; (3) multi-iluminación (difusa + rasante) como canales de entrada; (4) detector supervisado YOLO-seg para pasar a alcance (c); (5) medición geométrica para torcido/ondulado.</li>
 </ul>
 
-<h3>8.4 Qué necesitamos de IMACASA</h3>
+<h3>8.4 Requisitos para un futuro piloto con IMACASA</h3>
+<p>La entrega cierra con los datos de planta disponibles. Los supuestos sobre la operación, el etiquetado y la infraestructura quedan documentados en las secciones 2, 4, 5, 7 y 8.3. La validación en planta requeriría acordar con IMACASA los siguientes puntos.</p>
 <ul>
   <li>Acceso a PC08 para instalar la cabina (1 día) y 2 h/semana de un inspector de QA para etiquetar y validar.</li>
   <li>Piezas: 126 hojas OK para el plan de tres familias y las piezas del contenedor de rechazo durante 6–8 semanas (prestadas, se devuelven).</li>
