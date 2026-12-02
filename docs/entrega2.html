@@ -51,13 +51,20 @@
     <div><b>Integrantes:</b><ul class="members">{{INTEGRANTES}}</ul></div>
     <div><b>URL del servicio (túnel fijo):</b> <code>{{TUNNEL_URL}}</code></div>
     <div><b>Credenciales (HTTP Basic):</b> usuario <code>imacasa</code> · contraseña <code>{{API_PASSWORD}}</code></div>
-    <div><b>Repositorio:</b> https://github.com/Murijioshavez/PBLIA (servicio en <code>inference-service/</code>, imágenes de prueba en <code>inference-service/samples/</code>)</div>
+    <div><b>Repositorio:</b> <a href="https://github.com/Murijioshavez/PBLIA">https://github.com/Murijioshavez/PBLIA</a> (servicio en <code>inference-service/</code>, imágenes de prueba en <code>inference-service/samples/</code>)</div>
     <div style="margin-top:10px"><b>Prueba en vivo</b> <span class="muted">(Linux/macOS/Git Bash: <code>curl</code> · PowerShell: <code>curl.exe</code>)</span></div>
     <pre class="cmd">curl -i {{TUNNEL_URL}}/health
 curl -i {{TUNNEL_URL}}/info
 curl -i -u imacasa:{{API_PASSWORD}} {{TUNNEL_URL}}/info
 curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_ok.jpg" {{TUNNEL_URL}}/predict
 curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_defecto_sintetico_oxido.jpg" {{TUNNEL_URL}}/predict</pre>
+    <pre class="cmd">$url = '{{TUNNEL_URL}}'
+curl.exe -i "$url/health"
+curl.exe -i "$url/info"
+curl.exe -i -u imacasa "$url/info"
+curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_ok.jpg" "$url/predict"
+curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sintetico_golpe.jpg" "$url/predict"</pre>
+    <div class="muted">En PowerShell, <code>curl.exe</code> solicita la contraseña para cada llamada autenticada.</div>
     <div><b>Modelo en producción del demo:</b> <code>{{CARD:model_version}}</code> · datos <code>{{CARD:data_version}}</code></div>
   </div>
 </section>
@@ -146,6 +153,7 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
   <li><b>Un defecto, dos estaciones.</b> "Desface de cacha" es un solo concepto en el catálogo, ligado a PC10 y PC12; el historial muestra en qué estación se detectó.</li>
   <li><b>Trazabilidad.</b> Cada respuesta de <code>/predict</code> incluye <code>model_version</code> y <code>data_version</code>; la web los guarda con la inspección.</li>
 </ul>
+<p><b>Integración con el ritmo de PC08.</b> El tiempo de ciclo por machete y las piezas por turno siguen pendientes de confirmación. Añadir menos de 3 s por pieza es un objetivo de diseño, supuesto, a confirmar con IMACASA durante el piloto.</p>
 
 <!-- ============================ SERVICIO ============================ -->
 <h2>3. Servicio de inferencia en Docker (API)</h2>
@@ -156,13 +164,16 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
 <tr><td><code>POST /predict</code></td><td>Basic</td><td><code>multipart/form-data</code>, campo <code>file</code>. Devuelve el contrato del enunciado en modo b: <code>verdict</code>, <code>confidence</code>, <code>mode</code>, <code>detections[{bbox:[x,y,w,h] px, score}]</code> (sin <code>label</code>), <code>image_size</code>, <code>inference_ms</code>; más campos de trazabilidad (<code>model_version</code>, <code>data_version</code>, <code>anomaly_score</code>, <code>threshold</code>). Archivo que no es imagen: <code>415</code>; mayor a 15 MB: <code>413</code>.</td></tr>
 </table>
 <ul>
-  <li><b>Stack:</b> FastAPI + Uvicorn; backbone ResNet-18 exportado a <b>ONNX</b> y servido con <b>ONNX Runtime</b> (sin PyTorch en producción: imagen más chica y arranque rápido en el edge). Documentación interactiva desactivada: solo existen las tres rutas del contrato.</li>
+  <li><b>Stack:</b> FastAPI y Uvicorn con ResNet-18 exportada a <b>ONNX</b>. El servicio usa <b>ONNX Runtime</b> [11] para ejecutar el modelo en el nodo edge. La API expone las tres rutas del contrato.</li>
   <li><b>Autenticación:</b> HTTP Basic sobre HTTPS (el túnel pone TLS), comparación en tiempo constante. Para producción: token por dispositivo (ver sección 6).</li>
   <li><b>Túnel:</b> ngrok con dominio estático gratuito: la URL de la portada no cambia aunque se reinicie la PC; Docker levanta servicio y túnel solos.</li>
   <li><b>Ejecución:</b> <code>cd inference-service && cp .env.example .env && docker compose up -d --build</code>.</li>
 </ul>
-<p><b>Evidencia: salida real por el túnel</b> (contraseña oculta):</p>
-<pre>{{CURL_EVIDENCE}}</pre>
+<p class="note"><b>Límites del túnel de demostración.</b> El plan gratuito de ngrok permite 4 000 solicitudes HTTP por minuto, 20 000 al mes y 1 GB mensual de transferencia saliente [14]. Consulta del 2 de diciembre de 2026.</p>
+<div class="avoid">
+  <p><b>Evidencia: salida real por el túnel</b> (contraseña oculta).</p>
+  <pre>{{CURL_EVIDENCE}}</pre>
+</div>
 </section>
 
 <!-- ============================ DEMO ============================ -->
@@ -180,7 +191,7 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
 <h3>4.2 Datos del demo y calibración</h3>
 <ul>
   <li><b>Fotos disponibles:</b> visita a IMACASA (Drive del curso). Las de <b>Enderezado</b> son, en su mayoría, fotos del <i>proceso</i> (operario en la prensa, hojas apiladas, personas): sirven para el diseño, <b>no para entrenar</b>. Solo ~20 muestran una hoja aislada, con ángulos y fondos muy distintos entre sí.</li>
-  <li><b>Entrenamos con las 137 fotos sueltas de pieza terminada</b> (machete con cacha sobre la mesa de acero): son las únicas con fondo y encuadre consistentes. Quitamos 26 que eran vistas de canto, de punta o en la mano (otra "cámara"); quedaron 111 vistas cenitales.</li>
+  <li><b>Conjunto inicial de 137 fotos de piezas terminadas</b> (machetes con cacha sobre la mesa de acero). Se descartaron 26 por su encuadre y quedaron 111 vistas cenitales para la partición. Su procedencia de Montaje (PC10) es un supuesto, a confirmar con IMACASA.</li>
   <li><b>Split por pieza física, no por foto:</b> cada machete se fotografió en ráfaga, así que se separó por bloques consecutivos: {{CARD:train_images}} train / {{CARD:val_images}} validación / {{CARD:metrics.test_ok_n}} prueba. Ninguna pieza aparece en dos conjuntos.</li>
   <li><b>Umbral sin etiquetas de defecto (política explícita):</b> en planta, dejar pasar un defecto cuesta más que una falsa alarma (QA confirma cada veredicto), así que el umbral es el percentil 90 de los puntajes de las piezas OK de <b>validación</b>: aceptamos ≤ 10 % de falsas alarmas. Se calibra sin mirar el conjunto de prueba. La primera versión usaba "1.05 × el peor OK" y detectaba solo 16 % de los defectos sintéticos; una sola foto OK atípica subía el umbral por encima de casi todos (lo documentamos como parte del aprendizaje).</li>
   <li><b>Iteraciones del demo:</b> v1 imagen completa a 384 px → 37 % de defectos sintéticos detectados (el puntaje lo dominaban manchas de la mesa); v2 + máscara de la pieza → 5 %; v3 + recorte de la pieza a 448 px → 16 %; v4 + umbral por política de falsas alarmas → {{PCT:metrics.synthetic_defect_recall}}, con {{PCT:metrics.test_ok_false_positive_rate}} de falsas alarmas en OK de prueba.</li>
@@ -212,10 +223,11 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
 </div>
 
 <h3>4.4 Dónde falla el demo, y por qué</h3>
+<p>Los criterios escritos de rechazo por golpe, huella, poro, mal pulido o quemadura siguen pendientes. Los defectos superficiales descritos aquí son categorías de trabajo, supuesto, a confirmar con IMACASA antes de etiquetar.</p>
 <div class="grid3">
   <figure><img src="img/entrega2/resultado_falla_defecto_no_detectado_rayon.jpg"><figcaption>Figura 6. Rayón fino sintético: <b>no detectado</b> (falso negativo).</figcaption>
   <pre>{{JSON:falla_defecto_no_detectado_rayon.jpg}}</pre></figure>
-  <figure><img src="img/entrega2/resultado_falla_hoja_enderezado_marmol.jpg"><figcaption>Figura 7. Hoja de Enderezado sobre el mármol: cajas en el fondo, <b>no en la hoja</b>.</figcaption>
+  <figure><figcaption>Figura 7. Respuesta de la inferencia para la hoja de Enderezado sobre el mármol. Las cajas quedaron en el fondo. Se omitió la foto por mostrar a una persona.</figcaption>
   <pre>{{JSON:falla_hoja_enderezado_marmol.jpg}}</pre></figure>
   <figure><img src="img/entrega2/resultado_falla_vista_de_canto.jpg"><figcaption>Figura 8. Pieza OK fotografiada de canto: falsa alarma.</figcaption>
   <pre>{{JSON:falla_vista_de_canto.jpg}}</pre></figure>
@@ -228,6 +240,7 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
 </div>
 
 <h3>4.5 Prueba con hojas reales de PC08</h3>
+<p class="warn"><b>Estado al cierre.</b> El equipo no tuvo acceso a PC08 para obtener un conjunto nuevo de hojas aisladas, cenitales y etiquetadas. Las tomas previas de la visita solo sirvieron para evaluar el demo. El resultado sigue fuera del dominio de entrenamiento. La posible quemadura de las fotos 19, 21 y 22 de «otras fotos» es un supuesto, a confirmar con IMACASA.</p>
 <p>Después de entrenar recibimos 14 acercamientos de la punta de una hoja de Enderezado sostenida en la guía con topes de la estación (2–3 hojas, mismo ángulo). Los pasamos por el servicio sin reentrenar: <b>8 salieron DEFECTO y 6 OK, aunque son prácticamente la misma foto de la misma hoja</b>. Las Figuras 9 y 10 son dos tomas consecutivas:</p>
 <div class="grid2">
   <figure><img src="img/entrega2/resultado_pc08_hoja_toma_a.jpg"><figcaption>Figura 9. Hoja de PC08, toma A: OK.</figcaption>
@@ -274,7 +287,7 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
 </figure>
 <div class="grid2" style="grid-template-columns: 1fr 3fr; align-items:center">
   <figure><img src="img/entrega2/pc08_fixture_topes.jpg" style="max-height:62mm;object-fit:cover"><figcaption>Figura 12. Guía con topes que ya se usa en PC08 (foto de la visita).</figcaption></figure>
-  <p><b>La cuna no es una idea nueva para la planta:</b> en la visita vimos que QA ya apoya la hoja contra una guía con topes verdes para revisarla. La cabina propone lo mismo bajo una cámara fija: misma posición de la pieza en cada toma, que es justo lo que le faltó al demo (sección 4.5).</p>
+  <p>En la visita vimos que QA apoya la hoja en una guía con topes verdes. Su uso exacto para ancho, torcido o punta es un supuesto, a confirmar con IMACASA. La cuna propuesta fija la posición de la hoja bajo la cámara. Las tolerancias oficiales (mm) de torcido, ondulado, ancho y largo, cuando apliquen, siguen pendientes antes de fijar umbrales.</p>
 </div>
 <table class="avoid">
 <tr><th style="width:22%">Pregunta</th><th>Respuesta</th></tr>
@@ -284,13 +297,14 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
 <tr><td>¿Cómo se captura?</td><td>La hoja se apoya en la cuna en V con topes (posición repetible, escala conocida). El disparo hace 2–4 tomas con distinta luz (difusa y rasante) en ~1 s.</td></tr>
 <tr><td>¿Cómo se muestra el veredicto?</td><td>Pantalla completa verde (OK) o roja (DEFECTO) con la caja sobre la zona; la pieza queda retenida hasta que QA confirma o corrige con dos botones grandes.</td></tr>
 <tr><td>¿Cómo se conecta?</td><td>Cámara → nodo edge (USB3/GigE) → <code>/predict</code> local → monitor; el nodo envía veredicto + imagen al servidor web (<code>POST /api/v1/inspections</code>, token por dispositivo) con cola local si cae la red.</td></tr>
-<tr><td>Ergonomía</td><td>Altura de trabajo 95–100 cm (de pie), monitor a la altura de los ojos a ~60 cm; la hoja entra sin levantarla por encima del hombro; guantes anticorte compatibles con el pedal; tiempo añadido por pieza objetivo &lt;3 s.</td></tr>
+<tr><td>Ergonomía</td><td>Plano de trabajo regulable, con 95 cm como referencia inicial y ajuste según la altura del codo y la precisión requerida [12]. Monitor a unos 60 cm de los ojos, dentro de los 50–100 cm de OSHA [13]. Objetivo de tiempo añadido &lt;3 s por pieza, supuesto, a confirmar con IMACASA al medir el ciclo y las piezas por turno.</td></tr>
 </table>
 </section>
 
 <!-- ============================ MLOPS ============================ -->
 <section class="page-break">
 <h2>6. Prácticas de MLOps</h2>
+<p>La gestión de versiones, las pruebas y el monitoreo abordan deuda técnica y riesgos de operación descritos en [7] y [8]. Anomalib ofrece implementaciones de referencia para detección industrial [5].</p>
 <h3>6.1 CI/CD (implementado)</h3>
 <p>Workflow <code>.github/workflows/inference-service.yml</code> (GitHub Actions), en cada <i>push</i> o PR que toque el servicio:</p>
 <ol>
@@ -309,7 +323,7 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
   <li><b>Del veredicto al dato:</b> toda respuesta de <code>/predict</code> incluye <code>model_version</code> y <code>data_version</code>, y la web los guarda con la inspección. Dado un veredicto se sabe qué modelo lo produjo y con qué imágenes se entrenó; con <code>git checkout</code> + <code>dvc checkout</code> se reproduce exactamente.</li>
 </ul>
 
-<h3>6.3 Política de reentrenamiento</h3>
+<h3 class="page-break">6.3 Política de reentrenamiento</h3>
 <table>
 <tr><th style="width:18%">Elemento</th><th>Política</th></tr>
 <tr><td><b>Disparadores</b></td><td>
@@ -327,20 +341,21 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
 <!-- ============================ DATOS ============================ -->
 <section class="page-break">
 <h2>7. Datos: ¿cuántas imágenes para producción?</h2>
+<p>La tasa de rechazo, el defecto más frecuente, las familias efectivas de PC08 y los criterios de aceptación siguen pendientes. Tres familias y las cantidades de la tabla constituyen un supuesto, a confirmar con IMACASA antes del muestreo y del etiquetado.</p>
 <p>Referencias de orden de magnitud: en MVTec AD las categorías traen entre 60 y 400 imágenes OK de entrenamiento y la detección de anomalías funciona con <i>cientos</i> [2]; la detección supervisada suele pedir del orden de <i>miles</i> de instancias por clase (Ultralytics recomienda ≥ 1 500 imágenes y ≥ 10 000 instancias por clase para el mejor desempeño [4]). Ajustamos por variabilidad, tamaño del defecto y desbalance. Producción v1 = alcance (b) (anomalías): los defectos solo hacen falta para <b>validar y fijar umbral</b>; producción v2 = alcance (c): los defectos sí se entrenan.</p>
 <table>
 <tr><th style="width:13%">Defecto (PC08)</th><th style="width:7%">OK</th><th style="width:13%">Con defecto</th><th style="width:9%">Split</th><th>Argumento</th><th style="width:12%">Machetes físicos</th></tr>
-<tr><td>Golpes</td><td>pool*</td><td>v1: 150 · v2: 1 000 instancias (~500 img)</td><td>70/15/15</td><td>Pequeño (0.5–3 mm), forma y ubicación muy variables; solo visible con luz rasante. Es el defecto más frecuente: peso alto en la detección supervisada.</td><td>~170 con golpe</td></tr>
-<tr><td>Huellas</td><td>pool*</td><td>v1: 120 · v2: 400</td><td>70/15/15</td><td>Buen contraste con luz difusa, baja variabilidad de forma: anomalías basta; 120 permite estimar sensibilidad con ±6 puntos.</td><td>~40</td></tr>
-<tr><td>Poros</td><td>pool*</td><td>v1: 200 tiles · v2: 1 500 tiles (~300 img)</td><td>70/15/15</td><td><b>Peor caso:</b> 0.3–1 mm (2–6 px a 0.16 mm/px); se trabaja en <i>tiles</i> de 640 px y con 0.08 mm/px. Desbalance alto.</td><td>~75</td></tr>
-<tr><td>Ondulado del lomo</td><td>—</td><td>60 fuera / 60 dentro de tolerancia</td><td>—</td><td>Medición geométrica (silueta de perfil): no se entrena; validación R&amp;R 10 piezas × 3 operadores × 3 repeticiones + umbral.</td><td>~60 (compartidos)</td></tr>
+<tr><td>Golpes</td><td>pool*</td><td>v1: 150 · v2: 1 000 instancias (~500 img)</td><td>70/15/15</td><td>Forma y ubicación variables. Probar luz rasante con QA.</td><td>v1: ~50</td></tr>
+<tr><td>Huellas</td><td>pool*</td><td>v1: 120 · v2: 400</td><td>70/15/15</td><td>Evaluar contraste con luz difusa y medir sensibilidad con etiquetas de QA.</td><td>v1: ~40</td></tr>
+<tr><td>Poros</td><td>pool*</td><td>v1: 200 recortes · v2: 1 500 recortes (~300 img)</td><td>70/15/15</td><td>Para poros de 0.3–1 mm, se proponen recortes de 640 px y 0.08 mm/px.</td><td>v1: ~67</td></tr>
+<tr><td>Ondulado del lomo</td><td>—</td><td>60 fuera / 60 dentro de tolerancia</td><td>—</td><td>Medición geométrica de la silueta de perfil. Validación R&amp;R con 10 piezas, 3 operadores y 3 repeticiones.</td><td>120 para medición</td></tr>
 <tr><td>Enconchado</td><td>—</td><td>0</td><td>—</td><td>Se queda con instrumento: galga sobre mármol (así lo hace hoy QA). A futuro, perfilómetro láser.</td><td>0</td></tr>
-<tr><td>Torcido</td><td>—</td><td>60 / 60</td><td>—</td><td>Igual que ondulado (silueta superior y de canto, calibración px→mm).</td><td>~60 (compartidos)</td></tr>
-<tr><td>Mal pulido</td><td>pool*</td><td>v1: 150 · v2: 600</td><td>70/15/15</td><td>Textura difusa con frontera OK/defecto subjetiva: necesita etiquetado por consenso de 2 inspectores y más ejemplos.</td><td>~60</td></tr>
-<tr><td>Ampollada/ quemada</td><td>pool*</td><td>v1: 150 · v2: 600</td><td>70/15/15</td><td>Cambio de color (azulado/pajizo): requiere balance de blancos fijo; variabilidad de tono alta.</td><td>~60</td></tr>
+<tr><td>Torcido</td><td>—</td><td>60 fuera / 60 dentro de tolerancia</td><td>—</td><td>Medir la silueta superior y de canto en mm.</td><td>120 para medición</td></tr>
+<tr><td>Mal pulido</td><td>pool*</td><td>v1: 150 · v2: 600</td><td>70/15/15</td><td>La aceptación de la textura requiere un criterio escrito y consenso de dos inspectores.</td><td>v1: ~50</td></tr>
+<tr><td>Ampollada/ quemada</td><td>pool*</td><td>v1: 150 · v2: 600</td><td>70/15/15</td><td>Evaluar color con balance de blancos fijo y confirmar el criterio con QA.</td><td>v1: ~50</td></tr>
 </table>
-<p class="muted">* <b>Pool OK:</b> 500 imágenes OK <b>por familia de machete</b> (3 familias principales → 1 500), split 70/15/15 por machete. Es el doble de lo que usa MVTec AD porque hay más variabilidad de reflejo en acero pulido.</p>
-<p><b>Conversión a machetes físicos.</b> Supuestos: por pose se toman 2 caras × 2 iluminaciones = 4 imágenes; cada pieza se recoloca 3 veces (12 imágenes por machete); en una pieza defectuosa el defecto es visible en ~3 de esas 12. Entonces: pool OK = 1 500 / 12 ≈ <b>125 machetes OK por familia (≈375)</b>; defectos v1 ≈ 770 imágenes / 3 ≈ <b>~260 piezas defectuosas</b>; v2 ≈ <b>~700 piezas</b> (con solapamiento, ya que una pieza puede tener varios defectos). La división siempre es <b>por máquina física</b>: todas las fotos de un machete van al mismo conjunto. Las piezas defectuosas se toman del contenedor de rechazo durante 6–8 semanas, no al azar.</p>
+<p class="muted">* <b>Pool OK:</b> 500 imágenes OK por familia, 1 500 en tres familias. Todas las fotos de un machete físico van al mismo conjunto (70 % entrenamiento, 15 % validación y 15 % prueba).</p>
+<p><b>Conversión a machetes físicos.</b> Dos caras, dos iluminaciones y tres poses dan 12 imágenes por pieza. Para alcanzar 500 imágenes OK por familia hacen falta al menos <b>42 piezas por familia (126 en total)</b> si se aprovechan todas las tomas. En v1, 570 imágenes de defectos y 200 recortes de poros equivalen a unas <b>257 piezas defectuosas</b> si cada una aporta tres imágenes o recortes útiles y no hay solapamiento. En v2, la meta equivale a unas <b>800 piezas</b> antes de deduplicar (aproximadamente 2 400 imágenes a tres por pieza). La medición geométrica se valida por separado y puede reutilizar piezas con etiqueta válida. El muestreo de rechazos durante 6–8 semanas es un supuesto, a confirmar con IMACASA según su tasa de rechazo y el defecto más frecuente.</p>
 </section>
 
 <!-- ============================ PLAN ============================ -->
@@ -362,19 +377,24 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
   <li><b>Piloto → producción:</b> en el conjunto dorado, sensibilidad ≥ 95 % a defectos superficiales y falsos positivos ≤ 5 %; 4 semanas en sombra con concordancia ≥ 90 % con QA; operarios capacitados; rollback probado.</li>
 </ul>
 
-<h3>8.2 Hardware recomendado (rangos de referencia, a cotizar)</h3>
+<h3>8.2 Hardware recomendado (cotización a la fecha 2 de diciembre de 2026)</h3>
+<p>Precios públicos de catálogo en USD por estación, consultados el 2 de diciembre de 2026. Confirmar disponibilidad, largo iluminado, cobertura óptica y precio puesto en planta antes de comprar.</p>
 <table class="avoid">
-<tr><th style="width:22%">Componente</th><th>Recomendación</th><th style="width:18%">Rango (USD)</th></tr>
-<tr><td>Cámara superficie</td><td>Área, color, 12 MP, obturador global (sensor tipo Sony IMX304), USB3 o GigE; 2 unidades para ~0.08 mm/px sobre hojas de 18–24"</td><td>600 – 1 500 c/u</td></tr>
-<tr><td>Óptica</td><td>Lente C-mount 12–16 mm, baja distorsión, polarizador</td><td>150 – 400 c/u</td></tr>
-<tr><td>Cámara silueta</td><td>Monocromática 5 MP obturador global (tipo IMX264) para perfil/canto</td><td>400 – 900</td></tr>
-<tr><td>Iluminación</td><td>Domo o panel difuso + 4 barras LED rasantes + panel de contraluz, con controlador de estroboscopio</td><td>800 – 2 500 (set)</td></tr>
-<tr><td>Cómputo edge</td><td>PC industrial (CPU 8 núcleos, 16 GB, GPU de entrada) o NVIDIA Jetson Orin NX 16 GB; el demo corre en CPU en ~0.1–0.5 s por imagen</td><td>700 – 2 500</td></tr>
-<tr><td>Estructura y varios</td><td>Perfil de aluminio 40×40, paneles negros, cuna en V, pedal/sensor, monitor 24"</td><td>400 – 900</td></tr>
-<tr><td><b>Total por estación</b></td><td></td><td><b>≈ 3 500 – 9 000</b></td></tr>
+<tr><th style="width:18%">Componente</th><th>Modelo y proveedor</th><th style="width:19%">Precio unitario</th><th style="width:17%">Importe</th></tr>
+<tr><td>Superficie</td><td>Basler acA4112-20uc. Sony IMX304LQR, 12.3 MP (4096 × 3000 nominal), obturador global, color, USB 3.0 [15]. <a href="https://ritcam.com/manufacturers/basler/basler-area-scan/basler-ace-series/">Rochester Imaging Technology</a>.</td><td>2 079,00 × 2</td><td>4 158,00</td></tr>
+<tr><td>Óptica</td><td>Kowa LM16FC24M, 16 mm, C-mount y formato 1.1″. <a href="https://machinevisionstore.com/catalog/details/32724">Machine Vision Store</a>.</td><td>926,00 × 3</td><td>2 778,00</td></tr>
+<tr><td>Silueta</td><td>Basler acA2440-20gm. Sony IMX264LLR-C, 5 MP (2448 × 2048 nominal), obturador global, mono, Gigabit Ethernet [16]. <a href="https://ritcam.com/manufacturers/basler/basler-area-scan/basler-ace-series/">Rochester Imaging Technology</a>.</td><td>749,00 × 1</td><td>749,00</td></tr>
+<tr><td>Domo difuso</td><td>WenglorTPL OPT2437, 300 × 300 mm. <a href="https://cdn.automationdirect.com/static/full_pl.pdf#page=50">AutomationDirect</a>.</td><td>1 576,00 × 1</td><td>1 576,00</td></tr>
+<tr><td>LED rasante</td><td>Lumher PD04ZD5CY, 360 mm de campo útil. <a href="https://cdn.automationdirect.com/static/Full_pl.pdf#page=49">AutomationDirect</a>.</td><td>469,00 × 4</td><td>1 876,00</td></tr>
+<tr><td>Contraluz</td><td>WenglorTPL OPT2422, 400 × 400 mm. <a href="https://cdn.automationdirect.com/static/full_pl.pdf#page=50">AutomationDirect</a>.</td><td>1 811,00 × 1</td><td>1 811,00</td></tr>
+<tr><td>Cómputo edge</td><td>reComputer J4012 con NVIDIA Jetson Orin NX 16 GB. <a href="https://www.seeedstudio.com/reComputer-J4012-p-5586.html">Seeed Studio</a>.</td><td>1 399,00 × 1</td><td>1 399,00</td></tr>
+<tr><td>Estructura</td><td>Extrusión 4040 de aluminio de 40 × 40 mm. <a href="https://www.zyltech.com/zyltech-4040-v-groove-extrusion-1m/">ZYLtech</a>.</td><td>37,74 / m</td><td>Según metraje</td></tr>
+<tr><td colspan="3"><b>Subtotal de los equipos con cantidad definida</b></td><td><b>14 347,00</b></td></tr>
 </table>
+<p class="muted">El presupuesto completo debe sumar el perfil, polarizadores, control de luz, montaje, cables, paneles, cuna, disparo, monitor, envío, impuestos e instalación. La cobertura de hojas completas y el metraje final son un supuesto, a confirmar con IMACASA en el diseño del piloto.</p>
 
 <h3>8.3 Infraestructura propuesta</h3>
+<p>Servidor o VM, red cableada en PC08 y permiso para nube siguen pendientes de confirmación. Infraestructura local y conectividad propuestas: supuesto, a confirmar con IMACASA y su equipo de TI.</p>
 <ul>
   <li><b>Edge (requisitos):</b> Linux, Docker, 16 GB RAM, 50 GB SSD, red cableada a la planta; el modelo y el backbone van dentro de la imagen (no descarga nada al arrancar).</li>
   <li><b>Servidor central:</b> en planta (VM o servidor existente de IMACASA) con la aplicación web, PostgreSQL, MinIO (imágenes y DVC), MLflow y Grafana. Alternativa nube: misma pila en un proveedor con región cercana; el edge sigue decidiendo sin internet.</li>
@@ -384,8 +404,8 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
 <h3>8.4 Qué necesitamos de IMACASA</h3>
 <ul>
   <li>Acceso a PC08 para instalar la cabina (1 día) y 2 h/semana de un inspector de QA para etiquetar y validar.</li>
-  <li>Piezas: ~375 hojas OK y las piezas del contenedor de rechazo durante 6–8 semanas (prestadas, se devuelven).</li>
-  <li><b>Tolerancias oficiales</b> de torcido y ondulado (mm) y criterio escrito de aceptación de cada defecto superficial.</li>
+  <li>Piezas: 126 hojas OK para el plan de tres familias y las piezas del contenedor de rechazo durante 6–8 semanas (prestadas, se devuelven).</li>
+  <li><b>Tolerancias oficiales</b> de torcido, ondulado, ancho y largo (mm, si aplica) antes de establecer umbrales. Criterio escrito de aceptación de cada defecto superficial.</li>
   <li>Un punto de red y un servidor/VM para la aplicación central; un responsable de TI para el acceso.</li>
 </ul>
 
@@ -414,17 +434,22 @@ curl -i -u imacasa:{{API_PASSWORD}} -F "file=@inference-service/samples/machete_
 <!-- ============================ REFERENCIAS ============================ -->
 <section class="page-break">
 <h2>Referencias (IEEE)</h2>
-<p>[1] K. Roth, L. Pemula, J. Zepeda, B. Schölkopf, T. Brox y P. Gehler, "Towards Total Recall in Industrial Anomaly Detection," en <i>Proc. IEEE/CVF CVPR</i>, 2022, pp. 14318–14328.</p>
-<p>[2] P. Bergmann, M. Fauser, D. Sattlegger y C. Steger, "MVTec AD — A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection," en <i>Proc. IEEE/CVF CVPR</i>, 2019, pp. 9592–9600.</p>
-<p>[3] K. He, X. Zhang, S. Ren y J. Sun, "Deep Residual Learning for Image Recognition," en <i>Proc. IEEE CVPR</i>, 2016, pp. 770–778.</p>
-<p>[4] G. Jocher, A. Chaurasia y J. Qiu, "Ultralytics YOLOv8," 2023. [En línea]. Disponible: https://github.com/ultralytics/ultralytics · Guía "Tips for Best Training Results", docs.ultralytics.com.</p>
-<p>[5] S. Akcay, D. Ameln, A. Vaidya, B. Lakshmanan, N. Ahuja y U. Genc, "Anomalib: A Deep Learning Library for Anomaly Detection," en <i>Proc. IEEE ICIP</i>, 2022.</p>
-<p>[6] C.-L. Li, K. Sohn, J. Yoon y T. Pfister, "CutPaste: Self-Supervised Learning for Anomaly Detection and Localization," en <i>Proc. IEEE/CVF CVPR</i>, 2021, pp. 9664–9674.</p>
-<p>[7] D. Sculley et al., "Hidden Technical Debt in Machine Learning Systems," en <i>Advances in Neural Information Processing Systems 28</i>, 2015.</p>
-<p>[8] E. Breck, S. Cai, E. Nielsen, M. Salib y D. Sculley, "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction," en <i>Proc. IEEE Big Data</i>, 2017.</p>
-<p>[9] Iterative, "DVC: Data Version Control." [En línea]. Disponible: https://dvc.org</p>
-<p>[10] M. Zaharia et al., "Accelerating the Machine Learning Lifecycle with MLflow," <i>IEEE Data Eng. Bull.</i>, vol. 41, no. 4, pp. 39–45, 2018.</p>
-<p>[11] ONNX Runtime developers, "ONNX Runtime." [En línea]. Disponible: https://onnxruntime.ai</p>
+<p>[1] K. Roth, L. Pemula, J. Zepeda, B. Schölkopf, T. Brox y P. Gehler, “Towards Total Recall in Industrial Anomaly Detection,” en <i>Proc. IEEE/CVF CVPR</i>, 2022, pp. 14318–14328. <a href="https://arxiv.org/abs/2106.08265">arXiv:2106.08265</a>.</p>
+<p>[2] P. Bergmann, M. Fauser, D. Sattlegger y C. Steger, “MVTec AD: A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection,” en <i>Proc. IEEE/CVF CVPR</i>, 2019, pp. 9592–9600. <a href="https://doi.org/10.1109/CVPR.2019.00982">doi:10.1109/CVPR.2019.00982</a>.</p>
+<p>[3] K. He, X. Zhang, S. Ren y J. Sun, “Deep Residual Learning for Image Recognition,” en <i>Proc. IEEE CVPR</i>, 2016, pp. 770–778. <a href="https://doi.org/10.1109/CVPR.2016.90">doi:10.1109/CVPR.2016.90</a>.</p>
+<p>[4] Ultralytics, “Tips for Best Training Results,” <i>Ultralytics YOLOv5 Documentation</i>. [En línea]. Disponible: <a href="https://docs.ultralytics.com/yolov5/tutorials/tips-for-best-training-results">guía de entrenamiento</a>. Consultado el 2 dic. 2026.</p>
+<p>[5] S. Akcay, D. Ameln, A. Vaidya, B. Lakshmanan, N. Ahuja y U. Genc, “Anomalib: A Deep Learning Library for Anomaly Detection,” en <i>Proc. IEEE ICIP</i>, 2022, pp. 1706–1710. <a href="https://doi.org/10.1109/ICIP46576.2022.9897283">doi:10.1109/ICIP46576.2022.9897283</a>.</p>
+<p>[6] C.-L. Li, K. Sohn, J. Yoon y T. Pfister, “CutPaste: Self-Supervised Learning for Anomaly Detection and Localization,” en <i>Proc. IEEE/CVF CVPR</i>, 2021, pp. 9664–9674. <a href="https://arxiv.org/abs/2104.04015">arXiv:2104.04015</a>.</p>
+<p>[7] D. Sculley et al., “Hidden Technical Debt in Machine Learning Systems,” en <i>Advances in Neural Information Processing Systems 28</i>, 2015, pp. 2503–2511. <a href="https://proceedings.neurips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html">NeurIPS</a>.</p>
+<p>[8] E. Breck, S. Cai, E. Nielsen, M. Salib y D. Sculley, “The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction,” en <i>Proc. IEEE Big Data</i>, 2017, pp. 1123–1132. <a href="https://doi.org/10.1109/BigData.2017.8258038">doi:10.1109/BigData.2017.8258038</a>.</p>
+<p>[9] Iterative, “DVC: Data Version Control.” [En línea]. Disponible: <a href="https://dvc.org/doc">documentación de DVC</a>. Consultado el 2 dic. 2026.</p>
+<p>[10] M. Zaharia et al., “Accelerating the Machine Learning Lifecycle with MLflow,” <i>IEEE Data Eng. Bull.</i>, vol. 41, n.º 4, pp. 39–45, 2018. [En línea]. Disponible: <a href="https://people.eecs.berkeley.edu/~matei/papers/2018/ieee_mlflow.pdf">artículo</a>. Consultado el 2 dic. 2026.</p>
+<p>[11] ONNX Runtime developers, “ONNX Runtime.” [En línea]. Disponible: <a href="https://onnxruntime.ai/docs/">documentación de ONNX Runtime</a>. Consultado el 2 dic. 2026.</p>
+<p>[12] INSST, “Ergonomía en el laboratorio: requisitos de diseño de mobiliario y equipos,” <i>Nota Técnica de Prevención 1029</i>, 2014. [En línea]. Disponible: <a href="https://pre-www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/29-serie-ntp-numeros-996-a-1030-ano-2014/nota-tecnica-de-prevencion-ntp-1029">ficha y nota técnica</a>. Consultado el 2 dic. 2026.</p>
+<p>[13] OSHA, “Computer Workstations: Monitors,” <i>OSHA eTools</i>. [En línea]. Disponible: <a href="https://www.osha.gov/etools/computer-workstations/components/monitors/">distancia de visualización</a>. Consultado el 2 dic. 2026.</p>
+<p>[14] ngrok, “Pricing and Limits,” <i>ngrok Docs</i>. [En línea]. Disponible: <a href="https://ngrok.com/docs/pricing-limits#free-plan">límites y cuotas del plan gratuito</a>. Consultado el 2 dic. 2026.</p>
+<p>[15] Basler, “acA4112-20uc,” <i>Basler Product Documentation</i>. [En línea]. Disponible: <a href="https://docs.baslerweb.com/aca4112-20uc">ficha técnica de la cámara de superficie</a>. Consultado el 2 dic. 2026.</p>
+<p>[16] Basler, “acA2440-20gm,” <i>Basler Product Documentation</i>. [En línea]. Disponible: <a href="https://docs.baslerweb.com/aca2440-20gm">ficha técnica de la cámara de silueta</a>. Consultado el 2 dic. 2026.</p>
 </section>
 </body>
 </html>
