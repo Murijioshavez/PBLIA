@@ -8,11 +8,16 @@
 #   {{INTEGRANTES}} {{TUNNEL_URL}} {{API_PASSWORD}} (alias {{MOCK_PASSWORD}}) {{CURL_EVIDENCE}}
 #   {{CARD:clave}} / {{CARD:metrics.clave}}   valores de models/current/model_card.json
 #   {{JSON:archivo.jpg}}                       respuesta real de /predict (docs/img/entrega2/respuestas.json)
+#
+# -SinCredenciales oculta la contrasena (copia para el repositorio):
+#   powershell -File docs/build-pdf.ps1 -Template entrega2.html -Evidence evidencia-entrega2.txt `
+#       -Integrantes "A, B" -SinCredenciales -Out docs/Entrega2_Sofas_PC08.pdf
 param(
     [string]$Integrantes = '(completar)',
     [string]$Template = 'reporte.html',
     [string]$Evidence = 'evidencia-curl.txt',
-    [string]$Out = (Join-Path $PSScriptRoot '..\..\CP1_Sofas_PC08.pdf')
+    [string]$Out = (Join-Path $PSScriptRoot '..\..\CP1_Sofas_PC08.pdf'),
+    [switch]$SinCredenciales
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -25,6 +30,7 @@ function EnvValue($name) {
 }
 $password = EnvValue 'API_PASSWORD'
 if (-not $password) { $password = EnvValue 'MOCK_PASSWORD' }
+if ($SinCredenciales) { $password = '********' }
 
 # URL del tunel: dominio fijo de ngrok si esta configurado; si no, la URL
 # aleatoria del Quick Tunnel de Cloudflare (cambia al reiniciar).
@@ -50,6 +56,10 @@ $html = $html.Replace('{{INTEGRANTES}}', $members).
               Replace('{{API_PASSWORD}}', $password).
               Replace('{{MOCK_PASSWORD}}', $password).
               Replace('{{CURL_EVIDENCE}}', $curl)
+if ($SinCredenciales) {
+    # Regex sin acentos: PowerShell 5.1 lee este script como ANSI
+    $html = [regex]::Replace($html, 'contrase\S+ <code>\*{8}</code>', 'contrase&ntilde;a enviada al profesor por el canal del curso')
+}
 
 # Valores del modelo promovido
 $cardPath = Join-Path $service 'models\current\model_card.json'
