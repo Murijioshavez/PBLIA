@@ -7,6 +7,24 @@ Equipo **Sofás** · Estación **PC08 Enderezado**. La UI cubre las tres estacio
 - `.github/workflows/inference-service.yml`: CI del servicio (ruff, pytest del contrato, build Docker).
 - `docs/`: reportes (CP1 y Entrega 2) en HTML + `build-pdf.ps1` para generar los PDF.
 
+## Entrega 2: evidencia y plan
+
+- [Plan técnico](docs/entrega2.html). Incluye la arquitectura PC08/PC10/PC12, el bosquejo de la cabina, el plan a seis meses, la cotización y la estimación de datos por defecto.
+- [Propuesta ejecutiva para IMACASA](docs/imacasa-ejecutivo.html). Resume el caso de negocio, el piloto, la inversión y los riesgos de adopción.
+- [Ejemplos y respuestas de inferencia](docs/img/entrega2). Hay casos OK y con defecto localizado, además de fallas explicadas en la sección 4 del plan técnico.
+
+### Estado de MLOps
+
+| Tema | Disponible en el repositorio | Plan para piloto y producción |
+| --- | --- | --- |
+| CI y despliegue | [GitHub Actions](.github/workflows/inference-service.yml) ejecuta Ruff, las pruebas del contrato, valida la tarjeta del modelo y construye Docker cuando cambia el servicio. La rama principal publica una imagen con el SHA del commit. | Levantar la versión candidata en paralelo, verificar salud y muestras de control y cambiar el proxy cuando pase. Mantener la versión anterior lista para revertir el tráfico. |
+| Versionado | [Tarjeta del modelo](inference-service/models/current/model_card.json), [manifiesto](inference-service/models/current/data_manifest.json) y [partición del demo](inference-service/data/split.json). La API devuelve las versiones del modelo y datos, y Laravel las registra. | Versionar con DVC las imágenes de planta y registrar candidatos y modelos aprobados con MLflow. |
+| Reentrenamiento | Entrenamiento y promoción manual. El demo conserva el modelo actual porque la entrega cerró sin un nuevo conjunto de hojas de PC08. | Evaluar tras 200 imágenes nuevas confirmadas, cambios de cámara o proceso, deriva sostenida o en la revisión mensual. QA confirma las piezas y etiqueta los defectos. Separar por pieza física y semana y conservar un conjunto dorado congelado. |
+| Promoción y reversión | La tarjeta registra el umbral y las métricas del demo. | Exigir sensibilidad `≥ 95 %` y al menos la del modelo actual, falsos positivos `≤` los del actual + 1 punto porcentual y latencia `p95 < 500 ms`. Ejecutar una semana en sombra antes de promover. Volver a la versión anterior mediante el proxy si hay degradación. |
+| Monitoreo | El servicio registra veredicto, confianza, puntaje, cajas, latencia y versiones por predicción. | Configurar alertas por deriva, falsas alarmas, correcciones de QA y latencia. Enviar a QA las piezas cuyo puntaje esté cerca del umbral y medir cuántas necesitan esa revisión. |
+
+El piloto propuesto requiere validar el tiempo de ciclo, las tolerancias, los criterios de aceptación, la captura con luz fija y la infraestructura de planta. La sección 6 del plan técnico detalla disparadores y controles.
+
 ## Levantar la app
 
 Requisitos: PHP 8.3+, Composer y Node 22+.

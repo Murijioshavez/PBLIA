@@ -19,6 +19,9 @@
   code, pre { font-family: Consolas, "Courier New", monospace; font-size: 8.2pt; }
   pre { background: #10161d; color: #d7e3ee; padding: 7px 9px; border-radius: 5px; white-space: pre-wrap; word-break: break-all; margin: 5px 0; }
   .page-break { break-before: page; }
+  h2, h3 { break-after: avoid; }
+  tr { break-inside: avoid; }
+  .grid2 > figure img, .grid3 > figure img { max-height: 95mm; object-fit: contain; }
   .avoid { break-inside: avoid; }
   .muted { color: #5b6672; }
   .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; }
@@ -72,6 +75,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 <!-- ============================ RESUMEN ============================ -->
 <section class="page-break">
 <h2>Resumen para IMACASA</h2>
+<p class="muted">El asterisco (*) identifica supuestos y datos de planta por confirmar con IMACASA.</p>
 <p>Hoy la aprobación de un machete en Enderezado (PC08) depende de la vista del inspector y de instrumentos sobre el mármol. Proponemos una <b>cabina de inspección</b> con cámara e iluminación controlada que fotografía cada hoja, un <b>modelo de visión que corre en un equipo junto a la estación</b> y responde en menos de un segundo si la pieza está OK o tiene una zona anómala, <b>marcando dónde</b>, y una <b>aplicación web</b> donde QA ve el veredicto, lo confirma o corrige, y supervisión consulta el historial de las tres estaciones.</p>
 <p>Este documento entrega dos cosas: (1) un <b>demo que corre</b>: servicio en Docker con API de inferencia real, accesible por un túnel público, probado de extremo a extremo con fotos tomadas en planta; y (2) un <b>plan para pasar de demo a piloto y a producción en 6 meses</b>, con hardware, datos necesarios, prácticas de MLOps, riesgos y lo que necesitamos de IMACASA.</p>
 <div class="kpi">
@@ -95,7 +99,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 </section>
 
 <!-- ============================ ARQUITECTURA ============================ -->
-<section class="page-break">
+<section>
 <h2>2. Arquitectura e integración de las tres estaciones</h2>
 <figure>
 <svg viewBox="0 0 1000 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;border:1px solid #c9d2dc;border-radius:4px">
@@ -153,7 +157,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
   <li><b>Un defecto, dos estaciones.</b> "Desface de cacha" es un solo concepto en el catálogo, ligado a PC10 y PC12; el historial muestra en qué estación se detectó.</li>
   <li><b>Trazabilidad.</b> Cada respuesta de <code>/predict</code> incluye <code>model_version</code> y <code>data_version</code>; la web los guarda con la inspección.</li>
 </ul>
-<p><b>Integración con el ritmo de PC08.</b> El tiempo de ciclo por machete y las piezas por turno siguen pendientes de confirmación. Añadir menos de 3 s por pieza es un objetivo de diseño, supuesto, a confirmar con IMACASA durante el piloto.</p>
+<p><b>Integración con el ritmo de PC08.</b> Se propone añadir menos de 3 s por pieza*. En el piloto se medirán el ciclo por machete y las piezas por turno*.</p>
 
 <!-- ============================ SERVICIO ============================ -->
 <h2>3. Servicio de inferencia en Docker (API)</h2>
@@ -177,7 +181,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 </section>
 
 <!-- ============================ DEMO ============================ -->
-<section class="page-break">
+<section>
 <h2>4. Demo del modelo de visión</h2>
 <h3>4.1 Pipeline de inferencia</h3>
 <ol>
@@ -191,7 +195,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 <h3>4.2 Datos del demo y calibración</h3>
 <ul>
   <li><b>Fotos disponibles:</b> visita a IMACASA (Drive del curso). Las de <b>Enderezado</b> son, en su mayoría, fotos del <i>proceso</i> (operario en la prensa, hojas apiladas, personas): sirven para el diseño, <b>no para entrenar</b>. Solo ~20 muestran una hoja aislada, con ángulos y fondos muy distintos entre sí.</li>
-  <li><b>Conjunto inicial de 137 fotos de piezas terminadas</b> (machetes con cacha sobre la mesa de acero). Se descartaron 26 por su encuadre y quedaron 111 vistas cenitales para la partición. Su procedencia de Montaje (PC10) es un supuesto, a confirmar con IMACASA.</li>
+  <li><b>Conjunto inicial de 137 fotos de piezas terminadas</b> (machetes con cacha sobre la mesa de acero). Se descartaron 26 por su encuadre y quedaron 111 vistas cenitales para la partición. Procedencia estimada: Montaje (PC10)*.</li>
   <li><b>Split por pieza física, no por foto:</b> cada machete se fotografió en ráfaga, así que se separó por bloques consecutivos: {{CARD:train_images}} train / {{CARD:val_images}} validación / {{CARD:metrics.test_ok_n}} prueba. Ninguna pieza aparece en dos conjuntos.</li>
   <li><b>Umbral sin etiquetas de defecto (política explícita):</b> en planta, dejar pasar un defecto cuesta más que una falsa alarma (QA confirma cada veredicto), así que el umbral es el percentil 90 de los puntajes de las piezas OK de <b>validación</b>: aceptamos ≤ 10 % de falsas alarmas. Se calibra sin mirar el conjunto de prueba. La primera versión usaba "1.05 × el peor OK" y detectaba solo 16 % de los defectos sintéticos; una sola foto OK atípica subía el umbral por encima de casi todos (lo documentamos como parte del aprendizaje).</li>
   <li><b>Iteraciones del demo:</b> v1 imagen completa a 384 px → 37 % de defectos sintéticos detectados (el puntaje lo dominaban manchas de la mesa); v2 + máscara de la pieza → 5 %; v3 + recorte de la pieza a 448 px → 16 %; v4 + umbral por política de falsas alarmas → {{PCT:metrics.synthetic_defect_recall}}, con {{PCT:metrics.test_ok_false_positive_rate}} de falsas alarmas en OK de prueba.</li>
@@ -206,7 +210,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 <p class="muted">Estas cifras describen el demo, no la planta: el conjunto de prueba es pequeño y los defectos son sintéticos. Con n≈20 el intervalo de confianza es amplio (±20 puntos aprox.).</p>
 </section>
 
-<section class="page-break">
+<section>
 <h3>4.3 Ejemplos reales corriendo el servicio</h3>
 <p>Cada imagen se envió a <code>POST /predict</code> del servicio en ejecución (script <code>tools/run_examples.py</code>); las cajas rojas son las que devolvió la API, dibujadas sobre la imagen.</p>
 <div class="grid2">
@@ -223,7 +227,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 </div>
 
 <h3>4.4 Dónde falla el demo, y por qué</h3>
-<p>Los criterios escritos de rechazo por golpe, huella, poro, mal pulido o quemadura siguen pendientes. Los defectos superficiales descritos aquí son categorías de trabajo, supuesto, a confirmar con IMACASA antes de etiquetar.</p>
+<p>Golpe, huella, poro, mal pulido y quemadura son categorías de trabajo*. El piloto requiere criterios escritos de rechazo antes de etiquetar.</p>
 <div class="grid3">
   <figure><img src="img/entrega2/resultado_falla_defecto_no_detectado_rayon.jpg"><figcaption>Figura 6. Rayón fino sintético: <b>no detectado</b> (falso negativo).</figcaption>
   <pre>{{JSON:falla_defecto_no_detectado_rayon.jpg}}</pre></figure>
@@ -240,7 +244,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 </div>
 
 <h3>4.5 Prueba con hojas reales de PC08</h3>
-<p class="warn"><b>Cierre de la Entrega 2.</b> El equipo no recibió un conjunto nuevo de hojas aisladas, cenitales y etiquetadas de PC08. El demo conserva el modelo vigente y las métricas de su tarjeta. Las tomas previas de la visita sirvieron para evaluar su respuesta fuera del dominio de entrenamiento. El origen de las 137 fotos y la posible quemadura de las fotos 19, 21 y 22 de «otras fotos» quedan como supuesto, a confirmar con IMACASA en un futuro piloto.</p>
+<p class="warn"><b>Cierre de la Entrega 2.</b> El acceso de captura a PC08 quedó fuera del alcance de esta entrega. El demo conserva el modelo vigente y las métricas de su tarjeta. Las tomas previas de la visita sirvieron para evaluar su respuesta fuera del dominio de entrenamiento. El tono rojizo de las fotos 19, 21 y 22 podría indicar quemadura o un efecto de iluminación*.</p>
 <p>Después de entrenar recibimos 14 acercamientos de la punta de una hoja de Enderezado sostenida en la guía con topes de la estación (2–3 hojas, mismo ángulo). Los pasamos por el servicio sin reentrenar: <b>8 salieron DEFECTO y 6 OK, aunque son prácticamente la misma foto de la misma hoja</b>. Las Figuras 9 y 10 son dos tomas consecutivas:</p>
 <div class="grid2">
   <figure><img src="img/entrega2/resultado_pc08_hoja_toma_a.jpg"><figcaption>Figura 9. Hoja de PC08, toma A: OK.</figcaption>
@@ -252,57 +256,31 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 </section>
 
 <!-- ============================ PLANTA ============================ -->
-<section class="page-break">
+<section>
 <h2>5. Esquema de implementación en planta: cabina fija en PC08</h2>
 <p><b>Elegimos una cabina fija junto a la mesa de enderezado</b> (no app móvil ni estación en banda): el enderezado es manual, pieza por pieza, y el inspector ya deja la hoja sobre una superficie para revisarla. Una cabina da lo que el celular no puede: <b>luz controlada, distancia fija y escala</b>, condiciones sin las cuales el modelo no es confiable (sección 4.4). La banda transportadora se descarta porque PC08 no tiene flujo continuo.</p>
 <figure>
-<svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;border:1px solid #c9d2dc;border-radius:4px">
-  <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b3d73"/></marker></defs>
-  <rect width="1000" height="400" fill="#fbfcfe"/>
-  <!-- cabina -->
-  <rect x="200" y="40" width="430" height="300" rx="6" fill="none" stroke="#2b2f36" stroke-width="2" stroke-dasharray="8 5"/>
-  <text x="210" y="60" font-size="13" font-weight="700" fill="#2b2f36">Cabina opaca (perfil de aluminio 40×40, paneles negros)</text>
-  <rect x="355" y="75" width="120" height="36" rx="4" fill="#0b5cad"/><text x="415" y="98" font-size="12" fill="#fff" text-anchor="middle">Cámara 12 MP (GS)</text>
-  <path d="M385 111 L260 255 M445 111 L570 255" stroke="#0b5cad" stroke-dasharray="4 3"/>
-  <rect x="230" y="125" width="370" height="12" fill="#ffd166"/><text x="415" y="150" font-size="11" text-anchor="middle">domo / panel difuso</text>
-  <rect x="215" y="235" width="26" height="12" fill="#f59e0b"/><rect x="590" y="235" width="26" height="12" fill="#f59e0b"/>
-  <text x="212" y="228" font-size="10">rasante</text><text x="578" y="228" font-size="10">rasante</text>
-  <path d="M260 255 L560 255 L590 263 L560 270 L260 270 Z" fill="#c7ced6" stroke="#6b7280"/><text x="415" y="266" font-size="10" text-anchor="middle">hoja (sin cacha)</text>
-  <rect x="240" y="272" width="350" height="16" fill="#e5f0ff" stroke="#9fb6cc"/><text x="415" y="284" font-size="10" text-anchor="middle">cuna en V con topes + regla grabada · contraluz debajo</text>
-  <rect x="640" y="230" width="40" height="30" rx="4" fill="#0b5cad"/><text x="660" y="250" font-size="9" fill="#fff" text-anchor="middle">5 MP</text><text x="690" y="250" font-size="10">perfil</text>
-  <!-- operario -->
-  <circle cx="110" cy="200" r="22" fill="#fff" stroke="#2b2f36" stroke-width="2"/><text x="110" y="205" font-size="12" text-anchor="middle">QA</text>
-  <text x="40" y="245" font-size="11">1. coloca la hoja</text><text x="40" y="261" font-size="11">2. pedal / sensor dispara</text><text x="40" y="277" font-size="11">5. confirma o corrige</text>
-  <path d="M135 210 L255 260" stroke="#2b2f36" stroke-width="2" marker-end="url(#b)"/>
-  <!-- edge + monitor -->
-  <rect x="730" y="60" width="240" height="85" rx="6" fill="#ecfdf3" stroke="#0d5c33"/><text x="850" y="84" font-size="13" font-weight="700" text-anchor="middle">Nodo edge (IPC / Jetson)</text><text x="850" y="104" font-size="11" text-anchor="middle">Docker: POST /predict</text><text x="850" y="122" font-size="11" text-anchor="middle">3. modelo PC08 (&lt;1 s)</text>
-  <rect x="730" y="190" width="240" height="95" rx="6" fill="#1d2126"/><text x="850" y="218" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Monitor 24" en la estación</text><text x="850" y="243" font-size="16" fill="#4ade80" text-anchor="middle">OK</text><text x="850" y="268" font-size="11" fill="#fca5a5" text-anchor="middle">4. o DEFECTO + caja roja</text>
-  <rect x="730" y="315" width="240" height="60" rx="6" fill="#f6f3fb" stroke="#6b3fa0"/><text x="850" y="338" font-size="12" font-weight="700" text-anchor="middle">Servidor web (historial)</text><text x="850" y="356" font-size="10" text-anchor="middle">veredicto + imagen + versión</text>
-  <g stroke="#0b3d73" stroke-width="2" fill="none" marker-end="url(#b)">
-    <path d="M475 92 L728 100"/><path d="M850 145 L850 188"/><path d="M850 285 L850 313"/>
-  </g>
-  <text x="560" y="88" font-size="10" fill="#0b3d73">imagen (USB3/GigE)</text>
-</svg>
-<figcaption>Figura 11. Cabina de inspección para PC08 (bosquejo propio).</figcaption>
+<img src="img/entrega2/cabina-pc08.svg" alt="Cabina de PC08 con dos cámaras cenitales, cámara de perfil, iluminación y monitor para QA.">
+<figcaption>Figura 11. Cabina de PC08. Dos vistas cenitales con solape cubren el largo de la hoja y mantienen resolución para defectos pequeños*. La cámara mono lateral captura el perfil.</figcaption>
 </figure>
 <div class="grid2" style="grid-template-columns: 1fr 3fr; align-items:center">
   <figure><img src="img/entrega2/pc08_fixture_topes.jpg" style="max-height:62mm;object-fit:cover"><figcaption>Figura 12. Guía con topes que ya se usa en PC08 (foto de la visita).</figcaption></figure>
-  <p>En la visita vimos que QA apoya la hoja en una guía con topes verdes. Su uso exacto para ancho, torcido o punta es un supuesto, a confirmar con IMACASA. La cuna propuesta fija la posición de la hoja bajo la cámara. Las tolerancias oficiales (mm) de torcido, ondulado, ancho y largo, cuando apliquen, siguen pendientes antes de fijar umbrales.</p>
+  <p>En la visita vimos que QA apoya la hoja en una guía con topes verdes. Su uso para ancho, torcido o punta* orientará la adaptación de la cuna, que fija la posición bajo las cámaras. Las tolerancias de torcido, ondulado, ancho y largo* se necesitan para definir los umbrales en milímetros.</p>
 </div>
 <table class="avoid">
 <tr><th style="width:22%">Pregunta</th><th>Respuesta</th></tr>
 <tr><td>¿Quién lo opera?</td><td>El inspector de QA de PC08 (el mismo que hoy revisa a ojo). Sin teclado: pedal o sensor de presencia para disparar.</td></tr>
 <tr><td>¿Dónde?</td><td>Al final de la mesa de enderezado, antes del mármol de verificación. La cabina ocupa ~0.8 × 0.5 m; la hoja entra por un frente abierto con cortina negra.</td></tr>
-<tr><td>¿Con qué dispositivo?</td><td>Cámara industrial de área 12 MP con obturador global + iluminación difusa y rasante + contraluz; nodo edge (PC industrial con GPU o Jetson Orin) y un monitor de 24".</td></tr>
+<tr><td>¿Con qué dispositivo?</td><td>Dos cámaras cenitales de 12 MP con obturador global cubren tramos solapados de la hoja*. Una cámara mono de 5 MP recoge el perfil. Luz difusa, rasante y contraluz. Nodo edge y monitor de 24".</td></tr>
 <tr><td>¿Cómo se captura?</td><td>La hoja se apoya en la cuna en V con topes (posición repetible, escala conocida). El disparo hace 2–4 tomas con distinta luz (difusa y rasante) en ~1 s.</td></tr>
 <tr><td>¿Cómo se muestra el veredicto?</td><td>Pantalla completa verde (OK) o roja (DEFECTO) con la caja sobre la zona; la pieza queda retenida hasta que QA confirma o corrige con dos botones grandes.</td></tr>
 <tr><td>¿Cómo se conecta?</td><td>Cámara → nodo edge (USB3/GigE) → <code>/predict</code> local → monitor; el nodo envía veredicto + imagen al servidor web (<code>POST /api/v1/inspections</code>, token por dispositivo) con cola local si cae la red.</td></tr>
-<tr><td>Ergonomía</td><td>Plano de trabajo regulable, con 95 cm como referencia inicial y ajuste según la altura del codo y la precisión requerida [12]. Monitor a unos 60 cm de los ojos, dentro de los 50–100 cm de OSHA [13]. Objetivo de tiempo añadido &lt;3 s por pieza, supuesto, a confirmar con IMACASA al medir el ciclo y las piezas por turno.</td></tr>
+<tr><td>Ergonomía</td><td>Plano de trabajo regulable, con 95 cm como referencia inicial y ajuste según la altura del codo y la precisión requerida [12]. Monitor a unos 60 cm de los ojos, dentro de los 50–100 cm de OSHA [13]. Objetivo de tiempo añadido &lt;3 s por pieza*.</td></tr>
 </table>
 </section>
 
 <!-- ============================ MLOPS ============================ -->
-<section class="page-break">
+<section>
 <h2>6. Prácticas de MLOps</h2>
 <p>La gestión de versiones, las pruebas y el monitoreo abordan deuda técnica y riesgos de operación descritos en [7] y [8]. Anomalib ofrece implementaciones de referencia para detección industrial [5].</p>
 <h3>6.1 CI/CD (implementado)</h3>
@@ -323,7 +301,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
   <li><b>Del veredicto al dato:</b> toda respuesta de <code>/predict</code> incluye <code>model_version</code> y <code>data_version</code>, y la web los guarda con la inspección. Dado un veredicto se sabe qué modelo lo produjo y con qué imágenes se entrenó; con <code>git checkout</code> + <code>dvc checkout</code> se reproduce exactamente.</li>
 </ul>
 
-<h3 class="page-break">6.3 Política de reentrenamiento</h3>
+<h3>6.3 Política de reentrenamiento</h3>
 <table>
 <tr><th style="width:18%">Elemento</th><th>Política</th></tr>
 <tr><td><b>Disparadores</b></td><td>
@@ -339,9 +317,9 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 </section>
 
 <!-- ============================ DATOS ============================ -->
-<section class="page-break">
+<section>
 <h2>7. Datos: ¿cuántas imágenes para producción?</h2>
-<p>La tasa de rechazo, el defecto más frecuente, las familias efectivas de PC08 y los criterios de aceptación siguen pendientes. Tres familias y las cantidades de la tabla constituyen un supuesto, a confirmar con IMACASA antes del muestreo y del etiquetado.</p>
+<p>El dimensionamiento parte de tres familias* y las cantidades estimadas de la tabla*. Antes de capturar se necesita conocer la tasa de rechazo, el defecto más frecuente y las familias efectivas de PC08*.</p>
 <p>Referencias de orden de magnitud: en MVTec AD las categorías traen entre 60 y 400 imágenes OK de entrenamiento y la detección de anomalías funciona con <i>cientos</i> [2]; la detección supervisada suele pedir del orden de <i>miles</i> de instancias por clase (Ultralytics recomienda ≥ 1 500 imágenes y ≥ 10 000 instancias por clase para el mejor desempeño [4]). Ajustamos por variabilidad, tamaño del defecto y desbalance. Producción v1 = alcance (b) (anomalías): los defectos solo hacen falta para <b>validar y fijar umbral</b>; producción v2 = alcance (c): los defectos sí se entrenan.</p>
 <table>
 <tr><th style="width:13%">Defecto (PC08)</th><th style="width:7%">OK</th><th style="width:13%">Con defecto</th><th style="width:9%">Split</th><th>Argumento</th><th style="width:12%">Machetes físicos</th></tr>
@@ -355,11 +333,11 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 <tr><td>Ampollada/ quemada</td><td>pool*</td><td>v1: 150 · v2: 600</td><td>70/15/15</td><td>Evaluar color con balance de blancos fijo y confirmar el criterio con QA.</td><td>v1: ~50</td></tr>
 </table>
 <p class="muted">* <b>Pool OK:</b> 500 imágenes OK por familia, 1 500 en tres familias. Todas las fotos de un machete físico van al mismo conjunto (70 % entrenamiento, 15 % validación y 15 % prueba).</p>
-<p><b>Conversión a machetes físicos.</b> Dos caras, dos iluminaciones y tres poses dan 12 imágenes por pieza. Para alcanzar 500 imágenes OK por familia hacen falta al menos <b>42 piezas por familia (126 en total)</b> si se aprovechan todas las tomas. En v1, 570 imágenes de defectos y 200 recortes de poros equivalen a unas <b>257 piezas defectuosas</b> si cada una aporta tres imágenes o recortes útiles y no hay solapamiento. En v2, la meta equivale a unas <b>800 piezas</b> antes de deduplicar (aproximadamente 2 400 imágenes a tres por pieza). La medición geométrica se valida por separado y puede reutilizar piezas con etiqueta válida. El muestreo de rechazos durante 6–8 semanas es un supuesto, a confirmar con IMACASA según su tasa de rechazo y el defecto más frecuente.</p>
+<p><b>Conversión a machetes físicos.</b> Dos caras, dos iluminaciones y tres poses dan 12 imágenes por pieza. Para alcanzar 500 imágenes OK por familia hacen falta al menos <b>42 piezas por familia (126 en total)</b> si se aprovechan todas las tomas. En v1, 570 imágenes de defectos y 200 recortes de poros equivalen a unas <b>257 piezas defectuosas</b> si cada una aporta tres imágenes o recortes útiles y no hay solapamiento. En v2, la meta equivale a unas <b>800 piezas</b> antes de deduplicar (aproximadamente 2 400 imágenes a tres por pieza). La medición geométrica se valida por separado y puede reutilizar piezas con etiqueta válida. Se estima un muestreo de rechazos durante 6–8 semanas*, según la tasa de rechazo y el defecto más frecuente.</p>
 </section>
 
 <!-- ============================ PLAN ============================ -->
-<section class="page-break">
+<section>
 <h2>8. Plan de desarrollo a 6 meses</h2>
 <table>
 <tr><th style="width:9%">Mes</th><th style="width:22%">Fase</th><th>Entregables</th></tr>
@@ -391,10 +369,10 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 <tr><td>Estructura</td><td>Extrusión 4040 de aluminio de 40 × 40 mm. <a href="https://www.zyltech.com/zyltech-4040-v-groove-extrusion-1m/">ZYLtech</a>.</td><td>37,74 / m</td><td>Según metraje</td></tr>
 <tr><td colspan="3"><b>Subtotal de los equipos con cantidad definida</b></td><td><b>14 347,00</b></td></tr>
 </table>
-<p class="muted">El presupuesto completo debe sumar el perfil, polarizadores, control de luz, montaje, cables, paneles, cuna, disparo, monitor, envío, impuestos e instalación. La cobertura de hojas completas y el metraje final son un supuesto, a confirmar con IMACASA en el diseño del piloto.</p>
+<p class="muted">El presupuesto completo debe sumar el perfil, polarizadores, control de luz, montaje, cables, paneles, cuna, disparo, monitor, envío, impuestos e instalación. La cobertura de hojas completas y el metraje final* se verificarían al diseñar el piloto.</p>
 
 <h3>8.3 Infraestructura propuesta</h3>
-<p>Servidor o VM, red cableada en PC08 y permiso para nube siguen pendientes de confirmación. Infraestructura local y conectividad propuestas: supuesto, a confirmar con IMACASA y su equipo de TI.</p>
+<p>La propuesta usa un servidor o VM y red cableada en PC08*. La nube sería una opción sujeta al permiso de TI de IMACASA*.</p>
 <ul>
   <li><b>Edge (requisitos):</b> Linux, Docker, 16 GB RAM, 50 GB SSD, red cableada a la planta; el modelo y el backbone van dentro de la imagen (no descarga nada al arrancar).</li>
   <li><b>Servidor central:</b> en planta (VM o servidor existente de IMACASA) con la aplicación web, PostgreSQL, MinIO (imágenes y DVC), MLflow y Grafana. Alternativa nube: misma pila en un proveedor con región cercana; el edge sigue decidiendo sin internet.</li>
@@ -423,7 +401,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 </section>
 
 <!-- ============================ UI ============================ -->
-<section class="page-break">
+<section>
 <h2>9. Interfaz para IMACASA</h2>
 <p>La aplicación web (Laravel + React, del Checkpoint 1) ahora usa el <b>servicio real</b>: en "En vivo", QA sube o captura una foto, la aplicación llama a <code>/predict</code>, guarda veredicto, cajas, <code>model_version</code> y <code>data_version</code>, y la muestra con las cajas dibujadas. El tablero agrupa las tres estaciones y el historial se filtra por estación, defecto, veredicto y fecha.</p>
 <div class="grid2">
@@ -433,7 +411,7 @@ curl.exe -i -u imacasa -F "file=@inference-service/samples/machete_defecto_sinte
 </section>
 
 <!-- ============================ REFERENCIAS ============================ -->
-<section class="page-break">
+<section>
 <h2>Referencias (IEEE)</h2>
 <p>[1] K. Roth, L. Pemula, J. Zepeda, B. Schölkopf, T. Brox y P. Gehler, “Towards Total Recall in Industrial Anomaly Detection,” en <i>Proc. IEEE/CVF CVPR</i>, 2022, pp. 14318–14328. <a href="https://arxiv.org/abs/2106.08265">arXiv:2106.08265</a>.</p>
 <p>[2] P. Bergmann, M. Fauser, D. Sattlegger y C. Steger, “MVTec AD: A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection,” en <i>Proc. IEEE/CVF CVPR</i>, 2019, pp. 9592–9600. <a href="https://doi.org/10.1109/CVPR.2019.00982">doi:10.1109/CVPR.2019.00982</a>.</p>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inspección visual en PC08 · Propuesta para IMACASA</title>
+<style>
+@page { size: A4; margin: 13mm 15mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #192e38; font: 10.6pt/1.4 "Segoe UI", Arial, sans-serif; }
+header { border-bottom: 2px solid #17685d; padding-bottom: 9px; margin-bottom: 12px; }
+.label { color: #17685d; font-weight: 700; font-size: 9pt; letter-spacing: .06em; text-transform: uppercase; }
+h1 { margin: 3px 0 5px; font-size: 24pt; line-height: 1.1; }
+h2 { margin: 12px 0 4px; font-size: 14pt; color: #135c53; break-after: avoid; }
+p { margin: 4px 0 7px; }
+.names, figcaption { color: #425963; font-size: 9pt; }
+figure { margin: 8px 0; break-inside: avoid; }
+img { display: block; width: 100%; height: auto; }
+.demo { border: 1px solid #b7ccc9; border-radius: 6px; padding: 8px; }
+.demo img { max-height: 105mm; object-fit: contain; }
+figcaption { margin-top: 5px; }
+table { border-collapse: collapse; width: 100%; margin: 5px 0 8px; font-size: 9.4pt; }
+th, td { text-align: left; vertical-align: top; padding: 4px 7px; border-bottom: 1px solid #cddad9; }
+th { background: #e8f3ef; }
+tr { break-inside: avoid; }
+.new-page { break-before: page; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+.cols h2 { margin-top: 7px; }
+ul { margin: 3px 0 0; padding-left: 18px; }
+li { margin-bottom: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="label">Propuesta para IMACASA · Equipo Sofás</div>
+  <h1>Inspección visual en PC08 Enderezado</h1>
+  <p class="names">Diego Emilio García Montano · José Rafael Santos Reyes ·<br>Monica Daniela Alvarenga Mejía · Mauricio Alejandro Chávez Funes</p>
+</header>
+<section>
+  <h2>El problema en la estación</h2>
+  <p>En Enderezado, el personal de calidad revisa la hoja a simple vista y usa instrumentos sobre el mármol para comprobar su geometría. Los reflejos del acero dificultan ver marcas finas y la decisión visual puede variar entre personas o turnos.</p>
+  <p>Una marca que pasa inadvertida puede detectarse tarde y obligar a revisar o reprocesar la pieza. Cuando hay que investigar un rechazo, conviene recuperar la imagen y ver qué parte motivó la decisión.</p>
+  <h2>La propuesta</h2>
+  <p>QA coloca la hoja en una cabina y obtiene en segundos un resultado <strong>OK o DEFECTO</strong>. Si el sistema encuentra una anomalía, marca su ubicación en la foto. La imagen y el veredicto quedan registrados en el tablero para consultarlos por estación. El piloto empieza en PC08 y el mismo flujo puede extenderse a Montaje (PC10) e Inyectado (PC12). Un modelo de visión por computadora aprende cómo se ven las piezas aceptadas.</p>
+  <h2>La demo ya muestra el flujo</h2>
+  <figure class="demo">
+    <img src="img/entrega2/ui-detalle.png" alt="Foto de un machete con resultado DEFECTO y una caja roja sobre la zona señalada.">
+    <figcaption>La aplicación registra el resultado y muestra la zona señalada en una foto de un machete terminado con un golpe simulado. El ejemplo demuestra el flujo. La precisión en hojas de PC08 se medirá en el piloto con muestras reales y luz fija.</figcaption>
+  </figure>
+</section>
+<section class="new-page">
+  <div class="label">Equipo Sofás · Piloto en PC08</div>
+  <h2>Cómo se instala en la línea</h2>
+  <p>La cabina se ubica junto a la mesa de Enderezado. QA coloca la hoja en la cuna con topes y acciona el pedal o sensor. Dos cámaras superiores cubren tramos solapados de la hoja y una tercera capta su perfil. El equipo local procesa las imágenes y muestra el resultado en pantalla. QA confirma o corrige el veredicto y decide si la pieza puede seguir.</p>
+  <figure>
+    <img src="img/entrega2/cabina-pc08.svg" alt="Bosquejo de la cabina, cámaras, luces, cuna, monitor y equipo local.">
+    <figcaption>Bosquejo de la cabina propuesta. El piloto valida el espacio, la cobertura y el tiempo añadido al ciclo.</figcaption>
+  </figure>
+  <h2>Plan de implementación a seis meses</h2>
+  <table>
+    <thead><tr><th>Fase</th><th>Resultado verificable</th><th>Aporte de IMACASA</th></tr></thead>
+    <tbody>
+      <tr><td>Meses 1–2<br>Piloto</td><td>Montar la cabina, estabilizar la captura y acordar cómo etiquetar.</td><td>Acceso a PC08, espacio y electricidad. QA confirma familias, tolerancias y criterios de aceptación.</td></tr>
+      <tr><td>Meses 3–4<br>Una estación</td><td>Comparar veredictos con QA sin detener la línea. Pasar a asistencia cuando se cumplan las metas de calidad y tiempo.</td><td>Personal de QA para validar piezas aceptadas y rechazadas, tiempo de ciclo y falsas alarmas.</td></tr>
+      <tr><td>Meses 5–6<br>Tres estaciones</td><td>Si PC08 cumple los criterios, probar la réplica en PC10 y PC12 y centralizar el historial.</td><td>Red cableada y servidor o máquina virtual para el tablero y los registros. Designar responsables de operación y TI.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Inversión de referencia.</strong> USD 14 347 en equipos con cantidad definida para una estación. Incluye tres cámaras, sus lentes, iluminación y una computadora industrial de borde. El perfil cuesta USD 37,74 por metro. Faltan montaje, accesorios, monitor, envío e impuestos.</p>
+  <p><strong>Muestras para el piloto.</strong> Capturar 1 500 imágenes OK en tres familias estimadas, unas 126 hojas con 12 tomas útiles por pieza. La validación estima unas 257 piezas defectuosas antes de cruzar defectos presentes en una misma hoja. Las cantidades se ajustan con QA.</p>
+  <div class="cols">
+    <section>
+      <h2>Qué gana IMACASA</h2>
+      <ul><li>Inspecciones más consistentes entre turnos.</li><li>Ubicación visual de anomalías para revisarlas.</li><li>Historial para investigar rechazos y medir el proceso.</li></ul>
+    </section>
+    <section>
+      <h2>Riesgos abiertos</h2>
+      <ul><li>Reflejos y variación de luz. Validar la iluminación por familia.</li><li>Defectos reales escasos y posible retraso del ciclo. Medir ambos en el piloto con QA a cargo de la decisión.</li></ul>
+    </section>
+  </div>
+</section>
+</body>
+</html>
