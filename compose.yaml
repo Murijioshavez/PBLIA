@@ -18,6 +18,7 @@ services:
       MAIL_MAILER: log
       QUEUE_CONNECTION: sync
       DEMO_USER_PASSWORD: ${DOCKER_DEMO_PASSWORD:-imacasa2026}
+      INSPECTION_LEGACY_UPLOAD_OWNER: inspector@imacasa.test
       INFERENCE_URL: http://inference:8000
       INFERENCE_STATION: PC08
       INFERENCE_USER: pc08-laravel

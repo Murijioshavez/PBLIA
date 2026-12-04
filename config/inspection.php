@@ -54,6 +54,7 @@ return [
 
     // Password of the seeded demo account (inspector@imacasa.test).
     'demo_password' => env('DEMO_USER_PASSWORD', 'imacasa2026'),
+    'legacy_upload_owner' => env('INSPECTION_LEGACY_UPLOAD_OWNER'),
 
     /*
     |--------------------------------------------------------------------------

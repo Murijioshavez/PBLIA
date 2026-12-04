@@ -9,13 +9,17 @@ use App\Http\Requests\Inspections\UploadInspectionRequest;
 use App\Models\DefectType;
 use App\Models\Inspection;
 use App\Models\Station;
+use App\Models\User;
+use App\Services\Inspections\InspectionImageStore;
 use App\Services\Inspections\InspectionRecorder;
 use App\Services\Inspections\MockInference;
 use App\Services\Inspections\RemoteInference;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use RuntimeException;
@@ -74,7 +78,39 @@ class InspectionController extends Controller
 
         return Inertia::render('inspections/show', [
             'inspection' => $inspection->toCard($current_team),
+            'canDelete' => $this->canDelete($request->user(), $inspection),
         ]);
+    }
+
+    public function destroy(Request $request, string $current_team, Inspection $inspection, InspectionImageStore $images): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $inspection, $images): void {
+            $inspection = Inspection::query()->lockForUpdate()->findOrFail($inspection->id);
+            abort_unless($this->canDelete($request->user(), $inspection), 403);
+
+            $inspection->delete();
+
+            if (! $images->delete($inspection)) {
+                throw ValidationException::withMessages(['inspection' => 'No se pudo borrar la imagen. Inténtalo de nuevo.']);
+            }
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Inspección eliminada.']);
+
+        return to_route('inspections.index', ['current_team' => $current_team]);
+    }
+
+    private function canDelete(User $user, Inspection $inspection): bool
+    {
+        if ($inspection->source !== InspectionSource::Manual) {
+            return false;
+        }
+
+        if ($inspection->uploaded_by_id !== null) {
+            return $inspection->uploaded_by_id === $user->id;
+        }
+
+        return $inspection->device_id === 'ui-upload' && config('inspection.legacy_upload_owner') === $user->email;
     }
 
     /**
@@ -108,6 +144,7 @@ class InspectionController extends Controller
             $image->getMimeType() ?? 'image/jpeg',
             InspectionSource::Manual,
             deviceId: 'ui-upload',
+            uploadedById: $request->user()->id,
         );
 
         $needsReview = ($result['meta']['measurements']['decision'] ?? null) === 'revision_manual';

@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $latency_ms
  * @property InspectionSource $source
  * @property string|null $device_id
+ * @property int|null $uploaded_by_id
  * @property array<string, mixed>|null $meta
  * @property Carbon $captured_at
  * @property Carbon|null $created_at
@@ -37,7 +38,7 @@ use Illuminate\Support\Carbon;
     'uuid', 'station_id', 'verdict', 'defect_type_id', 'confidence',
     'image_disk', 'image_path', 'image_mime', 'image_size',
     'model_name', 'model_version', 'latency_ms', 'source', 'device_id',
-    'meta', 'captured_at',
+    'meta', 'captured_at', 'uploaded_by_id',
 ])]
 class Inspection extends Model
 {

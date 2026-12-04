@@ -30,6 +30,7 @@ class InspectionRecorder
         InspectionSource $source,
         ?CarbonInterface $capturedAt = null,
         ?string $deviceId = null,
+        ?int $uploadedById = null,
     ): Inspection {
         $uuid = (string) Str::uuid();
         $capturedAt ??= now();
@@ -54,6 +55,7 @@ class InspectionRecorder
                 'latency_ms' => $result['latency_ms'] ?? null,
                 'source' => $source,
                 'device_id' => $deviceId,
+                'uploaded_by_id' => $uploadedById,
                 'meta' => $result['meta'] ?? null,
                 'captured_at' => $capturedAt,
             ]));

@@ -1,7 +1,10 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
+import InspectionController from '@/actions/App/Http/Controllers/InspectionController';
+import InputError from '@/components/input-error';
 import { InspectionImage } from '@/components/inspections/inspection-image';
 import { VerdictBadge } from '@/components/inspections/verdict-badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
@@ -9,6 +12,15 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import {
     formatDateTime,
     formatPercent,
@@ -18,7 +30,13 @@ import {
 import { cn } from '@/lib/utils';
 import type { InspectionCard } from '@/types/inspections';
 
-export default function Show({ inspection }: { inspection: InspectionCard }) {
+export default function Show({
+    inspection,
+    canDelete,
+}: {
+    inspection: InspectionCard;
+    canDelete: boolean;
+}) {
     const teamSlug = usePage().props.currentTeam?.slug;
     const defect = inspection.defectType;
 
@@ -60,12 +78,67 @@ export default function Show({ inspection }: { inspection: InspectionCard }) {
         <>
             <Head title={`Inspección #${inspection.id}`} />
             <div className="flex flex-1 flex-col gap-4 p-4">
-                <Link
-                    href={teamPath(teamSlug, 'inspections')}
-                    className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-                >
-                    <ArrowLeft className="size-4" /> Volver al historial
-                </Link>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Link
+                        href={teamPath(teamSlug, 'inspections')}
+                        className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                    >
+                        <ArrowLeft className="size-4" /> Volver al historial
+                    </Link>
+                    {teamSlug && canDelete && (
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    className="text-destructive"
+                                >
+                                    Borrar carga manual
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogTitle>
+                                    ¿Borrar esta carga manual?
+                                </DialogTitle>
+                                <DialogDescription>
+                                    Se eliminarán la inspección #{inspection.id}{' '}
+                                    y su imagen del historial.
+                                </DialogDescription>
+                                <Form
+                                    {...InspectionController.destroy.form({
+                                        current_team: teamSlug,
+                                        inspection: inspection.id,
+                                    })}
+                                >
+                                    {({ processing, errors }) => (
+                                        <>
+                                            <InputError
+                                                message={errors.inspection}
+                                            />
+                                            <DialogFooter className="mt-4 gap-2">
+                                                <DialogClose asChild>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        disabled={processing}
+                                                    >
+                                                        Cancelar
+                                                    </Button>
+                                                </DialogClose>
+                                                <Button
+                                                    type="submit"
+                                                    variant="destructive"
+                                                    disabled={processing}
+                                                >
+                                                    Borrar inspección
+                                                </Button>
+                                            </DialogFooter>
+                                        </>
+                                    )}
+                                </Form>
+                            </DialogContent>
+                        </Dialog>
+                    )}
+                </div>
                 <div className="grid gap-4 lg:grid-cols-3">
                     <Card className="lg:col-span-2">
                         <CardContent>

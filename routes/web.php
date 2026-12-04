@@ -20,6 +20,7 @@ Route::prefix('{current_team}')
         Route::get('inspections', [InspectionController::class, 'index'])->name('inspections.index');
         Route::post('inspections', [InspectionController::class, 'store'])->name('inspections.store');
         Route::get('inspections/{inspection}', [InspectionController::class, 'show'])->name('inspections.show');
+        Route::delete('inspections/{inspection}', [InspectionController::class, 'destroy'])->name('inspections.destroy');
         Route::get('inspections/{inspection}/image', InspectionImageController::class)->name('inspections.image');
     });
 

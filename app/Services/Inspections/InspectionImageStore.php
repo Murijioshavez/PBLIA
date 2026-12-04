@@ -85,10 +85,8 @@ class InspectionImageStore
         ]);
     }
 
-    public function delete(Inspection $inspection): void
+    public function delete(Inspection $inspection): bool
     {
-        if ($inspection->image_path) {
-            $this->disk($inspection->image_disk)->delete($inspection->image_path);
-        }
+        return ! $inspection->image_path || $this->disk($inspection->image_disk)->delete($inspection->image_path);
     }
 }

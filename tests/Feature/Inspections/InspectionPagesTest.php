@@ -6,6 +6,7 @@ use App\Models\DefectType;
 use App\Models\Inspection;
 use App\Models\Station;
 use App\Models\User;
+use App\Services\Inspections\InspectionImageStore;
 use App\Services\Inspections\InspectionRecorder;
 use Database\Seeders\StationCatalogSeeder;
 use Illuminate\Http\UploadedFile;
@@ -108,19 +109,82 @@ test('images are stored on the disk, not in the database, and served only to log
 });
 
 test('a manual upload is stored and classified by the mock model', function () {
+    config(['inspection.inference.url' => null]);
+
     $this->actingAs($this->user)
         ->post("/{$this->team->slug}/inspections", [
             'station' => 'PC08',
             'image' => UploadedFile::fake()->createWithContent('pieza.png', base64_decode(TINY_PNG)),
         ])
-        ->assertRedirect();
+        ->assertRedirect(route('live', ['current_team' => $this->team->slug, 'station' => 'PC08']));
 
     $inspection = Inspection::sole();
-    expect($inspection->source)->toBe(InspectionSource::Manual);
+    expect($inspection->source)->toBe(InspectionSource::Manual)
+        ->and($inspection->uploaded_by_id)->toBe($this->user->id);
     Storage::disk('local')->assertExists($inspection->image_path);
 
     // The vision system never reports a defect that is measured with an instrument.
     if ($inspection->defectType) {
         expect($inspection->defectType->viability->detectableByCamera())->toBeTrue();
     }
+});
+
+test('the uploader can delete a manual inspection and its image', function () {
+    $inspection = recordInspection('PC08');
+    $inspection->update(['uploaded_by_id' => $this->user->id]);
+    $url = "/{$this->team->slug}/inspections/{$inspection->id}";
+
+    $this->actingAs($this->user)->get($url)
+        ->assertInertia(fn (Assert $page) => $page->where('canDelete', true));
+    $this->delete($url)->assertRedirect("/{$this->team->slug}/inspections");
+
+    $this->assertModelMissing($inspection);
+    Storage::disk('local')->assertMissing($inspection->image_path);
+});
+
+test('a different account cannot delete a manual inspection', function () {
+    $inspection = recordInspection('PC08');
+    $inspection->update(['uploaded_by_id' => User::factory()->create()->id]);
+    $url = "/{$this->team->slug}/inspections/{$inspection->id}";
+
+    $this->actingAs($this->user)->get($url)
+        ->assertInertia(fn (Assert $page) => $page->where('canDelete', false));
+    $this->delete($url)->assertForbidden();
+
+    $this->assertModelExists($inspection);
+    Storage::disk('local')->assertExists($inspection->image_path);
+});
+
+test('camera and simulator inspections cannot be deleted even when attributed to the caller', function (InspectionSource $source) {
+    $inspection = recordInspection('PC08');
+    $inspection->update(['source' => $source, 'uploaded_by_id' => $this->user->id]);
+
+    $this->actingAs($this->user)->delete("/{$this->team->slug}/inspections/{$inspection->id}")->assertForbidden();
+
+    $this->assertModelExists($inspection);
+    Storage::disk('local')->assertExists($inspection->image_path);
+})->with([InspectionSource::Camera, InspectionSource::Simulator]);
+
+test('legacy uploads are deletable by the configured demo account', function () {
+    $inspection = recordInspection('PC08');
+    $inspection->update(['device_id' => 'ui-upload']);
+    $url = "/{$this->team->slug}/inspections/{$inspection->id}";
+
+    $this->actingAs($this->user)->delete($url)->assertForbidden();
+    config(['inspection.legacy_upload_owner' => $this->user->email]);
+    $this->delete($url)->assertRedirect("/{$this->team->slug}/inspections");
+
+    $this->assertModelMissing($inspection);
+});
+
+test('the inspection stays in history if its image cannot be deleted', function () {
+    $inspection = recordInspection('PC08');
+    $inspection->update(['uploaded_by_id' => $this->user->id]);
+    $this->mock(InspectionImageStore::class)->shouldReceive('delete')->once()->andReturnFalse();
+
+    $this->actingAs($this->user)->deleteJson("/{$this->team->slug}/inspections/{$inspection->id}")
+        ->assertUnprocessable()->assertJsonValidationErrors('inspection');
+
+    $this->assertModelExists($inspection);
+    Storage::disk('local')->assertExists($inspection->image_path);
 });
