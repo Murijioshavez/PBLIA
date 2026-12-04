@@ -1,0 +1,440 @@
+{
+ "data_version": "cb5395016e73",
+ "n": 62,
+ "items": [
+  {
+   "path": "campo/DSC00499_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H01",
+   "sha256": "83f095eaee83c07fbf6fe5995902a78cd6360cb1c8671cde677fdbf8441410af"
+  },
+  {
+   "path": "campo/DSC00500_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H01",
+   "sha256": "1ff679945538fcc811ef3fc51ff6e09aaca6858eddb16f201475d8cdabb5c04e"
+  },
+  {
+   "path": "campo/DSC00501_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H01",
+   "sha256": "3e7b3dbac37383ebaba4c19f413dfef9ffce2f59db105691250ffb517f2310ae"
+  },
+  {
+   "path": "campo/DSC00502_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H01",
+   "sha256": "43809eb14c19737598e6bad071a211504522bdee23b53be690853b8c0a839344"
+  },
+  {
+   "path": "campo/DSC00503_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H01",
+   "sha256": "55966108f8e8963f40ec9a3278754bf3e72f2105ce548d7d323c7e46484dbbd9"
+  },
+  {
+   "path": "campo/DSC00504_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H01",
+   "sha256": "23123cb97a852c2f291202ce0ac5bb405cfc20c1f5a173f35b0036242fe4dede"
+  },
+  {
+   "path": "campo/DSC00505_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H01",
+   "sha256": "4e1e2d5332fdcb9a2fc01851b6e40c128176f9f7455c085bc89db8d102fbf383"
+  },
+  {
+   "path": "campo/DSC00506_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H01",
+   "sha256": "f2ac3b62c660e3b5db28805944a985a62a01a3130cb6852b55aeea787acaf4a3"
+  },
+  {
+   "path": "campo/DSC00507_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H01",
+   "sha256": "a5cd45691319df78620f5a1ea30e43c56bd92191029977a0e15e182d6b850635"
+  },
+  {
+   "path": "campo/DSC00508_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H01",
+   "sha256": "ca9156da74035b11fb1e3aa253c3307415c923e045fb2c0cb00bcc088037d1be"
+  },
+  {
+   "path": "campo/DSC00509_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "175fcf6a04b3465515dcd3c79dca9710e5795e28fe2aca248d4e2fba64e089fd"
+  },
+  {
+   "path": "campo/DSC00510_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "9cf37ed0a067442b7e2bbac5a08bcefcdc7eff26f95b5235b63a3355ed5e47e0"
+  },
+  {
+   "path": "campo/DSC00511_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "7377ca0ef184d255b819cba988f6dec9ee7d0eceace45771ded7e70fceb5669f"
+  },
+  {
+   "path": "campo/DSC00512_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "41b3ce3b5e5e24fead5380d85ed84d281baa4b57e6d38ebcfa33592ea95e1957"
+  },
+  {
+   "path": "campo/DSC00513_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "855758e46f875a58b0a2b8d5f2073d53636a422759e6c938e4ff719383c2aa59"
+  },
+  {
+   "path": "campo/DSC00514_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "2e460e7b95e44e7ef4ff5b4520fff8710cb92bf7e3182f2f065ef17d420b0226"
+  },
+  {
+   "path": "campo/DSC00515_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "77772116c52db9cac58b2061ed502216e4ee6c2660db386d2540bb41532ef95e"
+  },
+  {
+   "path": "campo/DSC00516_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "09f726fcc3515199ef888bffa840b9e4d0a6bbde3c2071e47aa1221fe6262906"
+  },
+  {
+   "path": "campo/DSC00517_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "31513768c775303dc6e1222a120067a65044c859a9da793e63c9318c424d8300"
+  },
+  {
+   "path": "campo/DSC00518_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "4ad781cfd118f898019a4ec37dcd7ef8d03f57af9d13429335d3334e8f618d4b"
+  },
+  {
+   "path": "campo/DSC00519_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "f91aed9aa5b38799463b90e566b1f6ef9b85030d2064b68474126b6e622e8ff6"
+  },
+  {
+   "path": "campo/DSC00520_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "ec6739f5077b23eccce5a9cfd99ff2daf4a29d643bab68e53d72fb4ddfde7733"
+  },
+  {
+   "path": "campo/DSC00521_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H02",
+   "sha256": "1ac2b9006e0a0be873067bac992db4408663f7c8a53a28a6f8fdd90e66ab05d8"
+  },
+  {
+   "path": "campo/DSC00522_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H03",
+   "sha256": "a74ecb6cf28234febb9087b0372c2c0b1b05aafc0b2032693cd92372fc954864"
+  },
+  {
+   "path": "campo/DSC00525_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H03",
+   "sha256": "34d419c74bdb0d28745f3ad1234adc00cba18af1bc923f50723a10e606a25173"
+  },
+  {
+   "path": "campo/DSC00533_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H04",
+   "sha256": "7c2401998f092591ca3fbb10c21ef5c7a4bc26d37e7456cd526b86ae723a4c4c"
+  },
+  {
+   "path": "campo/DSC00546_campo.jpg",
+   "vista": "campo",
+   "clase": "excluida",
+   "hoja": "campo_H05",
+   "sha256": "6b411338e4adfa504d888d2c72983e1635e59ae4f640b0e57acf7aa573165b6e"
+  },
+  {
+   "path": "campo/DSC00552_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H06",
+   "sha256": "4d95caf82038401403b9765d88a8774ba8fab11ae0f46001c189106b74144309"
+  },
+  {
+   "path": "campo/DSC00554_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H06",
+   "sha256": "994c0a46651a50c6cafeb97e50e0e1b370f8cafa6a2ccad1a8af09d885823cd8"
+  },
+  {
+   "path": "campo/DSC00567_campo.jpg",
+   "vista": "campo",
+   "clase": "despegue_marcado",
+   "hoja": "campo_H07",
+   "sha256": "51b9974f2c5ac3c06da7089a88742c967323c405500a6ecff33f5cf27b53be71"
+  },
+  {
+   "path": "campo/DSC00591_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H08",
+   "sha256": "26e1c00bc7fec5eb867a1cd162e7964225cebc8cf5a86b89c7481de4c714c219"
+  },
+  {
+   "path": "campo/DSC00595_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H09",
+   "sha256": "d5a8bf228b3c736e4f331d010127a4fd43765323d4b1cd1b90f8b1514f24f834"
+  },
+  {
+   "path": "campo/DSC00599_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H09",
+   "sha256": "824db1dd1d6c7b730a90a4246d80381d016fc1c39aeb8d90036413a8baf5e749"
+  },
+  {
+   "path": "campo/DSC00600_campo.jpg",
+   "vista": "campo",
+   "clase": "plana",
+   "hoja": "campo_H09",
+   "sha256": "e8969ac4ed5aca3eda7fcc9480ba082761bec3d510c4f4c186d414c345a12a72"
+  },
+  {
+   "path": "campo/DSC00602_campo.jpg",
+   "vista": "campo",
+   "clase": "despegue_marcado",
+   "hoja": "campo_H10",
+   "sha256": "28fe380444a60b3b4c0b943b8e88badbb1c6196bcddd6a94fa54b82530f292ec"
+  },
+  {
+   "path": "campo/DSC00608_campo.jpg",
+   "vista": "campo",
+   "clase": "despegue_marcado",
+   "hoja": "campo_H10",
+   "sha256": "362c2528afcb6c3440505338bc903b25a02723cb1379b47a3f275eaa17a1b514"
+  },
+  {
+   "path": "campo/DSC00609_campo.jpg",
+   "vista": "campo",
+   "clase": "despegue_marcado",
+   "hoja": "campo_H10",
+   "sha256": "3a2a553cda0e6033323be98573770856bdc9beaf92ecdf460ca3f3a30c0526fb"
+  },
+  {
+   "path": "campo/DSC00610_campo.jpg",
+   "vista": "campo",
+   "clase": "despegue_marcado",
+   "hoja": "campo_H10",
+   "sha256": "f739067f969531ebdd22843168e9a1e3459aaea28a762b32ae7ad21799133256"
+  },
+  {
+   "path": "campo/DSC00611_campo.jpg",
+   "vista": "campo",
+   "clase": "despegue_marcado",
+   "hoja": "campo_H10",
+   "sha256": "0190eeb6bff3c8591feb1cf0709bdb6dd4fc24ea819ae6fb4bde1ac871f653ae"
+  },
+  {
+   "path": "campo/DSC00615_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H11",
+   "sha256": "d53ec8202fe2c7b52209235b5ca9db5ab93d58e7c499f309c9155d36adf04f44"
+  },
+  {
+   "path": "campo/DSC00622_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H12",
+   "sha256": "de6a765f19e4404d07a99ac67fba4d6c4933a1b58532ad72ae2197f9e9d973d2"
+  },
+  {
+   "path": "campo/DSC00623_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H12",
+   "sha256": "cba706aca58656886ddcaee409824eea16be19a0c9184ced12bd313aa959d897"
+  },
+  {
+   "path": "campo/DSC00624_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H12",
+   "sha256": "94365ba8bc940089eeb5f2ba352b98e15a293c7ceae0132417f87fd20d24b3a6"
+  },
+  {
+   "path": "campo/DSC00627_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H12",
+   "sha256": "f51482851ac0575c1a84eb8a95e1589512d4d988db62638e15de3294dcc6b5bc"
+  },
+  {
+   "path": "campo/DSC00628_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H12",
+   "sha256": "e3b55950df9a8b42173627a9eae11aa8f15bf41e485310977eb9cebf754573b4"
+  },
+  {
+   "path": "campo/DSC00629_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H12",
+   "sha256": "4fa923f2f010db375af5de4a2cd78d26e55bf30ef05f492ddf5809a4251d3072"
+  },
+  {
+   "path": "campo/DSC00630_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H12",
+   "sha256": "b23f9cc7774adf6284dda9ddac8c2523c9be594fa887062091ec186456c74823"
+  },
+  {
+   "path": "campo/DSC00631_campo.jpg",
+   "vista": "campo",
+   "clase": "por_confirmar",
+   "hoja": "campo_H12",
+   "sha256": "e3f4b82e137eb4842d6d9e8cd7da6f8a4f8f8ca345ff5da5f6dcdad74da30d77"
+  },
+  {
+   "path": "perfil/DSC00475_perfil.jpg",
+   "vista": "perfil",
+   "clase": "medicion",
+   "hoja": "DSC00475",
+   "sha256": "b87edea09cedb1230873214c6deef22f776f94793cdb846d22f5a4996a6805e5"
+  },
+  {
+   "path": "perfil/DSC00476_perfil.jpg",
+   "vista": "perfil",
+   "clase": "medicion",
+   "hoja": "DSC00476",
+   "sha256": "8fd07c18703f9c472ebc5f7f2f4291e6306a82833f5d25744c0b9556a0db74a1"
+  },
+  {
+   "path": "superficie/defecto/DSC00464_banda.png",
+   "vista": "superficie",
+   "clase": "defecto",
+   "hoja": "DSC00464",
+   "sha256": "250b2fe3da628e1ac08ffc48951e92faf9de48bdb84cc483a3e99c995a12a7f9"
+  },
+  {
+   "path": "superficie/defecto/WA_punta_guia_toma1.png",
+   "vista": "superficie",
+   "clase": "defecto",
+   "hoja": "WA_punta",
+   "sha256": "60c99d0366f5edbe4da97dcb3ad181f5fb42c692d117f657e5fe40cd0b3837d4"
+  },
+  {
+   "path": "superficie/defecto/WA_punta_guia_toma2.png",
+   "vista": "superficie",
+   "clase": "defecto",
+   "hoja": "WA_punta",
+   "sha256": "9971b7a331d9f5828e0d3f5494c297a7f66e671b68cf31a37e3f9c3ca5547688"
+  },
+  {
+   "path": "superficie/defecto/WA_punta_toma1.png",
+   "vista": "superficie",
+   "clase": "defecto",
+   "hoja": "WA_punta",
+   "sha256": "7cf1234a869ac642c2a238610502257e806c6aa2cd0ff2b5b93f7d3535287149"
+  },
+  {
+   "path": "superficie/defecto/WA_punta_toma2.png",
+   "vista": "superficie",
+   "clase": "defecto",
+   "hoja": "WA_punta",
+   "sha256": "73713a0b554ba687f284686eaecf731ee2e3590432b7edf61f84004a18d11b54"
+  },
+  {
+   "path": "superficie/defecto/WA_punta_toma3.png",
+   "vista": "superficie",
+   "clase": "defecto",
+   "hoja": "WA_punta",
+   "sha256": "0f15744cc663936081b8264ef6e0d5181870aa7020e68db1b510195151954aa4"
+  },
+  {
+   "path": "superficie/ok/DSC00437_hoja.png",
+   "vista": "superficie",
+   "clase": "ok",
+   "hoja": "DSC00437",
+   "sha256": "511eb49176823bc4e55a72121b08b248c1685c5b07784f1cac28fb905d07b595"
+  },
+  {
+   "path": "superficie/ok/DSC00455_hoja.png",
+   "vista": "superficie",
+   "clase": "ok",
+   "hoja": "DSC00455",
+   "sha256": "0fb251a1d1587a3dd4cc142449d09536a9d938174758d91e65d83abf478157de"
+  },
+  {
+   "path": "superficie/ok/DSC00463_hoja_inferior.png",
+   "vista": "superficie",
+   "clase": "ok",
+   "hoja": "DSC00463",
+   "sha256": "12635a0b341592283cd8dbb275fd7e7e8e35b71d95008c273db6e01957f6fd8d"
+  },
+  {
+   "path": "superficie/ok/DSC00464_hoja_inferior.png",
+   "vista": "superficie",
+   "clase": "ok",
+   "hoja": "DSC00464",
+   "sha256": "36a17f1ab99b73846ad705719567e7ef462861db5ce57c9a70abf36e9ffcbbcf"
+  },
+  {
+   "path": "superficie/ok/DSC00475_cara.png",
+   "vista": "superficie",
+   "clase": "ok",
+   "hoja": "DSC00475",
+   "sha256": "a7e18a8d58d4453ca37fc11ab0ad30f50b23bdc68f44be3d2e9451725e8f132e"
+  },
+  {
+   "path": "campo/etiquetas.csv",
+   "vista": "meta",
+   "clase": "-",
+   "hoja": "-",
+   "sha256": "63aed6cdf1b29ad9b4c1cddb3353b420aa5a81c61db82a9278e3774d1b80bb81"
+  }
+ ]
+}

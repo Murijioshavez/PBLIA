@@ -1,45 +1,21 @@
-# Inference service + public tunnel.
-#
-#   cp .env.example .env      # set API_PASSWORD, NGROK_AUTHTOKEN, NGROK_DOMAIN
-#   docker compose up -d --build
-#
-# Public URL (fixed, survives restarts): https://<NGROK_DOMAIN>
-#
-# Fallback without an ngrok account (random URL that changes on restart):
-#   docker compose --profile quick up -d api quick-tunnel
-#   docker compose logs quick-tunnel    # https://*.trycloudflare.com
-#
 services:
-  api:
+  inference:
     build: .
-    image: imacasa-inference:local
+    image: pblia-pc08-inference:latest
     env_file: .env
-    environment:
-      PREDICTION_LOG: /data/logs/predictions.jsonl
-    volumes:
-      - logs:/data/logs          # prediction log for monitoring / retraining
     ports:
       - "8000:8000"
+    volumes:
+      - ./logs:/srv/logs
     restart: unless-stopped
 
-  # ngrok with the free static domain: the URL never changes, so the PC can
-  # be turned off and on before the class without touching the report.
-  tunnel:
+  # Túnel público con dominio fijo (opcional): docker compose --profile tunnel up -d
+  ngrok:
     image: ngrok/ngrok:latest
-    command: http api:8000 --url=${NGROK_DOMAIN} --log=stdout
+    profiles: ["tunnel"]
+    command: ["http", "--url=${NGROK_DOMAIN}", "inference:8000"]
     environment:
-      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
     depends_on:
-      - api
+      - inference
     restart: unless-stopped
-
-  quick-tunnel:
-    image: cloudflare/cloudflared:latest
-    command: tunnel --no-autoupdate --url http://api:8000
-    depends_on:
-      - api
-    profiles: ["quick"]
-    restart: unless-stopped
-
-volumes:
-  logs:

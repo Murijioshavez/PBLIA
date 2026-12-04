@@ -1,0 +1,136 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m scripts.prepare
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: a1ce5de92bb1777c260a10a954e8ee79.dir
+      size: 29802422
+      nfiles: 62
+    - path: scripts/prepare.py
+      hash: md5
+      md5: 14b2a6f7dda2694498019494fbfd5472
+      size: 1901
+    outs:
+    - path: data/processed/manifest.json
+      hash: md5
+      md5: 8c9274e40b3a0d31685fda396ede8439
+      size: 12451
+  train:
+    cmd: python train.py
+    deps:
+    - path: app/surface.py
+      hash: md5
+      md5: d929aea71607f247d43e7fb463907345
+      size: 7462
+    - path: data/processed/manifest.json
+      hash: md5
+      md5: 8c9274e40b3a0d31685fda396ede8439
+      size: 12451
+    - path: data/raw/superficie
+      hash: md5
+      md5: 132b06eab2a75786f58f3a43998919fa.dir
+      size: 14530046
+      nfiles: 11
+    - path: train.py
+      hash: md5
+      md5: 2ac94880980214522bbecea0b42c5cce
+      size: 6088
+    params:
+      params.yaml:
+        superficie:
+          alto_px: 128
+          tile: 64
+          stride: 32
+          cuantil_umbral: 0.95
+          margen_umbral: 1.0
+          semilla: 7
+          aumentos: 0
+          version: 1.0.0
+    outs:
+    - path: models/superficie-1.0.0
+      hash: md5
+      md5: c5929a6e179b2e2889d7d03a72672b49.dir
+      size: 15579
+      nfiles: 3
+    - path: reports/train_run.json
+      hash: md5
+      md5: ffe149f414644bceda2cadf39ad13b01
+      size: 190
+  evaluate:
+    cmd: python evaluate.py
+    deps:
+    - path: app/campo.py
+      hash: md5
+      md5: cb953e17a111886b05d62d90a2291552
+      size: 3465
+    - path: app/measure.py
+      hash: md5
+      md5: abd1efb30a9fc0c4be213264fdb1bc1c
+      size: 11051
+    - path: app/surface.py
+      hash: md5
+      md5: d929aea71607f247d43e7fb463907345
+      size: 7462
+    - path: app/synthetic.py
+      hash: md5
+      md5: 47b514fff34bf5cd445f4409b3891cb9
+      size: 3370
+    - path: data/processed/manifest.json
+      hash: md5
+      md5: 8c9274e40b3a0d31685fda396ede8439
+      size: 12451
+    - path: data/raw/campo
+      hash: md5
+      md5: 525fd068a796ebd7cf046f01aea2ecd7.dir
+      size: 14476315
+      nfiles: 49
+    - path: evaluate.py
+      hash: md5
+      md5: c5a39faf50f78e2c8f85b45bf4c5cef9
+      size: 15108
+    - path: models/superficie-1.0.0
+      hash: md5
+      md5: c5929a6e179b2e2889d7d03a72672b49.dir
+      size: 15579
+      nfiles: 3
+    params:
+      params.yaml:
+        campo:
+          x_max_frac: 0.88
+        medicion:
+          t_mm: 3.0
+          u_mm: 0.2
+          panda_mm: 6.0
+          deformacion_max_mm: 3.0
+          galga_mm: 3.0
+          galga_roi_frac: 0.12
+          mm_por_px_perfil: 0.27
+          mm_por_px_superior: 0.27
+          t_torcida_mm: 3.0
+    outs:
+    - path: reports/eval_campo.csv
+      hash: md5
+      md5: 76c92f7d42b1b1b16ffe5cd4ea8be26c
+      size: 3412
+    - path: reports/eval_medicion.csv
+      hash: md5
+      md5: c6610ca86beccd3cd4ce08fb3f191ee4
+      size: 4950
+    - path: reports/eval_superficie.csv
+      hash: md5
+      md5: 5a8f3c687ef07e4db854acad6a434ade
+      size: 7381
+    - path: reports/fig_campo.png
+      hash: md5
+      md5: 7b0149ba44a70646f1af55d221f6e370
+      size: 60701
+    - path: reports/fig_evaluacion.png
+      hash: md5
+      md5: df592843757c0e3e97e977b920689af2
+      size: 100122
+    - path: reports/metrics.json
+      hash: md5
+      md5: 6db7f4cebc12e46f995dfc95215f5fea
+      size: 834

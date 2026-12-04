@@ -61,6 +61,31 @@ test('a manual upload is classified by the real inference service (mode b)', fun
         && $request->hasHeader('Authorization'));
 });
 
+test('a mode c response stores the defect class and the measurements', function () {
+    Http::fake([
+        'inference.test/predict' => Http::response([
+            'verdict' => 'DEFECTO',
+            'confidence' => 0.96,
+            'mode' => 'c',
+            'detections' => [['bbox' => [556, 374, 723, 35], 'score' => 0.96, 'label' => 'deflexion']],
+            'measurements' => ['view' => 'perfil', 'deflexion_mm' => 4.012, 'decision' => 'rechazo'],
+            'image_size' => [1600, 500],
+            'inference_ms' => 186.8,
+            'model_version' => 'superficie-1.0.0',
+            'data_version' => '0f535c1991e2',
+        ]),
+    ]);
+
+    uploadPiece($this)->assertRedirect();
+
+    $inspection = Inspection::sole();
+    expect($inspection->verdict)->toBe(Verdict::Defect)
+        ->and($inspection->defectType->code)->toBe('deflexion')
+        ->and($inspection->model_name)->toBe('pc08-medicion-superficie')
+        ->and($inspection->meta['label'])->toBe('deflexion')
+        ->and($inspection->meta['measurements']['deflexion_mm'])->toBe(4.012);
+});
+
 test('if the inference service is down nothing is stored and the user is told', function () {
     Http::fake(['inference.test/*' => Http::response('boom', 503)]);
 

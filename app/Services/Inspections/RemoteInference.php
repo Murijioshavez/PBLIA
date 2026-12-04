@@ -3,17 +3,19 @@
 namespace App\Services\Inspections;
 
 use App\Enums\Verdict;
+use App\Models\DefectType;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /**
- * Client for the Docker inference service (POST /predict, scope "b").
+ * Client for the Docker inference service (POST /predict).
  *
- * Scope b returns a verdict and bounding boxes but no defect class, so the
- * inspection is stored as DEFECTO without a defect type ("anomalía") and the
- * boxes are kept in meta.detections, normalised to 0..1 for the UI.
+ * Mode c (current) returns a label per detection plus measurements in mm: the
+ * label is mapped to the PC08 defect catalog and the measurements go to meta.
+ * Mode b has no class, so the inspection is stored without a defect type.
+ * Boxes are kept in meta.detections, normalised to 0..1 for the UI.
  */
 class RemoteInference
 {
@@ -23,7 +25,7 @@ class RemoteInference
     }
 
     /**
-     * @return array{verdict: Verdict, defect_type_id: null, confidence: float, model_name: string, model_version: string|null, latency_ms: int, meta: array<string, mixed>}
+     * @return array{verdict: Verdict, defect_type_id: int|null, confidence: float, model_name: string, model_version: string|null, latency_ms: int, meta: array<string, mixed>}
      */
     public function infer(string $contents, string $filename): array
     {
@@ -55,15 +57,20 @@ class RemoteInference
             'score' => $d['score'],
         ], $body['detections'] ?? []);
 
+        $mode = $body['mode'] ?? 'b';
+        $label = $body['detections'][0]['label'] ?? null;
+
         return [
             'verdict' => $body['verdict'] === 'DEFECTO' ? Verdict::Defect : Verdict::Ok,
-            'defect_type_id' => null, // scope b: no class
+            'defect_type_id' => $this->defectTypeId($label),
             'confidence' => (float) $body['confidence'],
-            'model_name' => 'patchcore-resnet18',
+            'model_name' => $mode === 'c' ? 'pc08-medicion-superficie' : 'patchcore-resnet18',
             'model_version' => $body['model_version'] ?? null,
             'latency_ms' => (int) round($body['inference_ms'] ?? 0),
             'meta' => [
-                'mode' => $body['mode'] ?? 'b',
+                'mode' => $mode,
+                'label' => $label,
+                'measurements' => $body['measurements'] ?? null,
                 'detections' => $detections,
                 'bbox' => $detections[0]['bbox'] ?? null,
                 'anomaly_score' => $body['anomaly_score'] ?? null,
@@ -72,5 +79,21 @@ class RemoteInference
                 'image_size' => $body['image_size'] ?? null,
             ],
         ];
+    }
+
+    /**
+     * Mode c labels map to the PC08 defect catalog; mode b has no label.
+     */
+    private function defectTypeId(?string $label): ?int
+    {
+        $code = match ($label) {
+            'deflexion' => 'deflexion',
+            'panda' => 'panda',
+            'torcida' => 'torcido',
+            'enconchado' => 'enconchado',
+            default => null,
+        };
+
+        return $code === null ? null : DefectType::where('code', $code)->value('id');
     }
 }
