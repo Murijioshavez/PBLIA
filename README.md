@@ -4,6 +4,8 @@
 Ingeniería de la IA · Reto IMACASA · Entrega final
 
 > Este README es el documento de evaluación técnica. Por cada punto de la rúbrica dice qué está implementado, dónde está y con qué evidencia. El reporte para IMACASA va aparte (`docs/Reporte_ejecutivo_IMACASA_PC08.pdf`). Las limitaciones van en la sección 6, sin maquillaje.
+>
+> **Documentos de entregas anteriores:** `docs/Entrega2_Sofas_PC08.pdf`, `docs/Propuesta_ejecutiva_IMACASA_PC08.pdf`, `docs/entrega2.html` y `docs/img/entrega2/` corresponden a la Entrega 2 (PatchCore sobre machetes terminados con cacha, alcance b). Se conservan como historial; el enfoque vigente es el de este README y del reporte ejecutivo.
 
 ---
 
@@ -221,12 +223,12 @@ Salida del servicio sobre las muestras (caja, etiqueta, puntaje y medición):
 ## 6. Limitaciones (lo que el equipo debe decir en la presentación)
 
 1. **Los milímetros están validados en imágenes sintéticas, no en hojas reales.** Las fotos de la visita no tienen contraluz, galga ni medición de pie de rey ligada, así que no permiten validar mm. Las 48 fotos de planta (sección 5.0) sí muestran la hoja de abajo despegándose, y con ellas probamos que la medición de bordes es repetible (0.8 px) y separa hojas planas de despegadas; pero no tienen galga, así que dan un índice en píxeles, no mm. El primer entregable del plan (mes 1–3) es justamente esa validación contra pie de rey y el estudio R&R.
-2. **El modelo de superficie se entrenó con 5 imágenes OK de una sola visita y con luz no controlada.** Su umbral es provisional, tiene un falso rechazo de 5 y solo detecta bandas fuertes. No hay ninguna hoja con enconchado confirmado por planta.
+2. **El modelo de superficie se entrenó con 5 imágenes OK de una sola visita y con luz no controlada.** Su umbral es provisional, rechaza 1 de las 5 hojas OK (20 %) y solo detecta bandas fuertes. No hay ninguna hoja con enconchado confirmado por planta.
 3. **La definición de enconchado está abierta.** En las fotos, las bandas cambian a lo largo de la hoja y no a lo ancho, lo que no cuadra con "curvatura transversal". Hay que confirmarlo con la planta.
 4. **Los umbrales de panda (6 mm) y torcida (3 mm) son supuestos** hasta que la planta dé el criterio.
 5. **h₀ entra por formulario.** El servicio mide h₁ en la imagen; emparejar automáticamente las dos capturas de la misma hoja queda para la estación (lector de código o la posición en la cuna).
 6. **Fotos sin contraluz:** el servicio responde en píxeles y pide revisión manual. Es a propósito: no inventa milímetros.
-7. **Infraestructura:** el remoto de DVC es una carpeta local (`../../dvc-store`) y MLflow usa SQLite local. Para trabajo en equipo, hay que cambiar el remoto a Google Drive o S3 (`dvc remote add -d gdrive gdrive://<id>`).
+7. **Infraestructura:** el remoto de DVC es una carpeta local del equipo (`../../../dvc-store`) y MLflow usa SQLite local. Por eso `dvc pull` solo funciona en la máquina donde se entrenó: quien clone el repo tiene el código, el modelo, las métricas (`reports/`) y las muestras (`samples/`), pero no las imágenes de `data/raw`. Para trabajo en equipo, hay que cambiar el remoto a Google Drive o S3 (`dvc remote add -d gdrive gdrive://<id>`).
 
 ---
 
@@ -237,7 +239,7 @@ Salida del servicio sobre las muestras (caja, etiqueta, puntaje y medición):
 Workflow `.github/workflows/inference-service.yml`, en cada push o PR que toque `inference-service/`:
 
 1. `ruff check` y `ruff format --check`.
-2. `pytest` (36 pruebas):
+2. `pytest` (41 pruebas):
    - **Contrato** (`tests/test_api.py`): `/health` sin auth, `/info` 401/200, `/predict` 401 sin credenciales, 415 con un archivo que no es imagen, 422 sin archivo o con una vista inválida, tipos y cajas dentro de la imagen.
    - **Modo c:** `mode == "c"`, `label` válido, `measurements` con unidades, tolerancia y decisión; los 4 casos de perfil (OK, revisión, deflexión, panda), torcida, superficie, la regla h₀/h₁ y la foto de campo que no certifica mm.
    - **Regresión de la medición** (`tests/test_measure.py`): 10 siluetas sintéticas con despegue conocido entre 0.8 y 8 mm, error ≤ 0.2 mm y escala de la galga con error < 2 %; torcida, banda de guarda (T = 3 y T = 2) y detección de vista.
@@ -253,7 +255,7 @@ Workflow `.github/workflows/inference-service.yml`, en cada push o PR que toque 
 ```bash
 cd inference-service
 pip install -r requirements-dev.txt
-dvc pull                  # imágenes de data/raw desde el remoto
+dvc pull                  # imágenes de data/raw desde el remoto (hoy, carpeta local del equipo; ver 6.7)
 dvc repro                 # prepare -> train -> evaluate (solo corre lo que cambió)
 dvc metrics show          # métricas de reports/metrics.json
 mlflow ui --backend-store-uri sqlite:///mlflow.db   # experimento y registro

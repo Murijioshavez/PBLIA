@@ -58,6 +58,8 @@ class StationCatalogSeeder extends Seeder
             ['torcido', 'Torcido', Viability::CvSpecial, 'Medición geométrica (visión clásica)', self::PROFILE, ['PC08']],
             ['mal_pulido', 'Mal pulido', Viability::Cv2d, 'Clasificación / detección de anomalías', self::SURFACE, ['PC08']],
             ['hoja_ampollada_quemada', 'Hoja ampollada/quemada', Viability::Cv2d, 'Segmentación', self::SURFACE.' (color calibrado)', ['PC08']],
+            ['deflexion', 'Deflexión (despegue > T)', Viability::CvSpecial, 'Medición geométrica (visión clásica)', self::PROFILE.' + galga de 3 mm', ['PC08']],
+            ['panda', 'Hoja panda', Viability::CvSpecial, 'Medición geométrica (visión clásica)', self::PROFILE.' + galga de 3 mm', ['PC08']],
 
             // --- PC10 Montaje (provisional) ---
             ['largo_fuera_tolerancia', 'Largo fuera de tolerancia', Viability::CvSpecial, 'Medición geométrica (visión clásica)', self::SCALE, ['PC10']],
