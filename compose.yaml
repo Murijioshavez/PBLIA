@@ -1,0 +1,50 @@
+name: pblia
+
+services:
+  app:
+    build: .
+    image: pblia-laravel:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DOCKER_APP_PORT:-8080}:80"
+    environment:
+      APP_NAME: IMACASA Inspección
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:${DOCKER_APP_PORT:-8080}
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/storage/app/database.sqlite
+      LOG_CHANNEL: stderr
+      MAIL_MAILER: log
+      QUEUE_CONNECTION: sync
+      DEMO_USER_PASSWORD: ${DOCKER_DEMO_PASSWORD:-imacasa2026}
+      INFERENCE_URL: http://inference:8000
+      INFERENCE_STATION: PC08
+      INFERENCE_USER: pc08-laravel
+      INFERENCE_PASSWORD: ${DOCKER_INFERENCE_PASSWORD:-pc08-local-compose}
+    depends_on:
+      inference:
+        condition: service_healthy
+    volumes:
+      - app-data:/var/www/html/storage/app
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+
+  inference:
+    build: ./inference-service
+    image: pblia-pc08-inference:latest
+    restart: unless-stopped
+    environment:
+      API_USER: pc08-laravel
+      API_PASSWORD: ${DOCKER_INFERENCE_PASSWORD:-pc08-local-compose}
+      STATION: PC08
+    volumes:
+      - predictions:/srv/logs
+
+volumes:
+  app-data:
+  predictions:

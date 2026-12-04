@@ -1,5 +1,6 @@
 """Contrato del servicio (rúbrica) + modo c."""
 
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -48,6 +49,9 @@ def test_info_requiere_auth(client, auth):
     j = r.json()
     assert j["mode"] == "c" and set(j["labels"]) == set(LABELS)
     assert j["tolerancias"]["t_mm"] > 0
+    assert j["team"] == "Sofás" and j["station"] == "PC08"
+    assert j["api_version"] and j["model_version"] and j["data_version"]
+    assert datetime.fromisoformat(j["timestamp"]).utcoffset() == timedelta(0)
 
 
 def test_predict_requiere_auth(client):

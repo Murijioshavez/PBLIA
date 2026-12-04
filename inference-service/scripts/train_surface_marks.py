@@ -143,6 +143,7 @@ def main() -> None:
     parser.add_argument("annotations", type=Path)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--images-dir", type=Path, help="Carpeta de las fotos privadas indicadas en el manifiesto")
     args = parser.parse_args()
     if args.baseline.resolve() == args.output.resolve():
         parser.error("La carpeta de salida debe ser distinta de la carpeta del modelo base")
@@ -151,7 +152,17 @@ def main() -> None:
     version = data["model_version"]
     data_sha = hashlib.sha256(args.annotations.read_bytes())
     for case in cases:
-        data_sha.update(hashlib.sha256(Path(case["path"]).read_bytes()).digest())
+        path = Path(case["path"])
+        if not path.is_absolute():
+            directory = (
+                args.annotations.parent if case["role"] == "control" else (args.images_dir or args.annotations.parent)
+            )
+            path = directory / path
+        digest = hashlib.sha256(path.read_bytes())
+        if "sha256" in case and digest.hexdigest() != case["sha256"]:
+            parser.error(f"La imagen no coincide con el manifiesto: {path.name}")
+        case["path"] = str(path)
+        data_sha.update(digest.digest())
     model = train(cases, data["thresholds"])
     args.output.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(args.baseline / "model.json", args.output / "model.json")

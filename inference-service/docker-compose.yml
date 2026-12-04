@@ -4,18 +4,30 @@ services:
     image: pblia-pc08-inference:latest
     env_file: .env
     ports:
-      - "8000:8000"
+      - "127.0.0.1:${INFERENCE_PORT:-8012}:8000"
     volumes:
-      - ./logs:/srv/logs
+      - predictions:/srv/logs
     restart: unless-stopped
 
   # Túnel público con dominio fijo (opcional): docker compose --profile tunnel up -d
   ngrok:
     image: ngrok/ngrok:latest
     profiles: ["tunnel"]
-    command: ["http", "--url=${NGROK_DOMAIN}", "inference:8000"]
+    command: ["http", "--url=${NGROK_DOMAIN:-}", "inference:8000"]
     environment:
-      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN:-}
     depends_on:
-      - inference
+      inference:
+        condition: service_healthy
     restart: unless-stopped
+
+  quick-tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["quick-tunnel"]
+    command: ["tunnel", "--no-autoupdate", "--protocol", "http2", "--url", "http://inference:8000"]
+    depends_on:
+      inference:
+        condition: service_healthy
+
+volumes:
+  predictions:

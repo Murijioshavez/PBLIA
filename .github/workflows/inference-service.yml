@@ -2,9 +2,7 @@ name: inference-service (PC08)
 
 on:
   push:
-    paths: ["inference-service/**", ".github/workflows/inference-service.yml"]
   pull_request:
-    paths: ["inference-service/**", ".github/workflows/inference-service.yml"]
 
 defaults:
   run:
@@ -56,13 +54,31 @@ jobs:
         run: docker build -t pblia-pc08:${{ github.sha }} .
       - name: Prueba de humo del contenedor
         run: |
-          docker run -d --name svc -p 8000:8000 -e API_USER=ci -e API_PASSWORD=ci-secret pblia-pc08:${{ github.sha }}
-          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 1; done
+          docker run -d --name svc -p 127.0.0.1:8000:8000 -e API_USER=ci -e API_PASSWORD=ci-secret pblia-pc08:${{ github.sha }}
+          trap 'docker logs svc; docker rm -f svc' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 localhost:8000/health > health.json
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/info)" = "401"
-          curl -sf -u ci:ci-secret localhost:8000/info
-          curl -sf -u ci:ci-secret -F "file=@samples/perfil_defecto_4.0mm.png" localhost:8000/predict | tee out.json
-          python3 -c "import json; j=json.load(open('out.json')); assert j['mode']=='c' and j['verdict']=='DEFECTO' and j['detections'][0]['label']=='deflexion', j"
-          docker rm -f svc
+          curl -fsS -u ci:ci-secret localhost:8000/info > info.json
+          curl -fsS -u ci:ci-secret -F "file=@samples/superficie_ok_DSC00475.png" localhost:8000/predict > ok.json
+          curl -fsS -u ci:ci-secret -F "file=@samples/perfil_defecto_4.0mm.png" localhost:8000/predict > defect.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          def load(name):
+              return json.loads(Path(f'{name}.json').read_text())
+
+          assert load('health')['model_loaded']
+          info = load('info')
+          assert info['mode'] == 'c' and info['station'] == 'PC08' and info['team'] == 'Sofás', info
+          assert info['timestamp'] and info['api_version'], info
+          assert {'mancha_superficial', 'marca_lineal'}.issubset(info['labels']), info
+          ok, defect = load('ok'), load('defect')
+          assert ok['verdict'] == 'OK' and ok['detections'] == [], ok
+          assert defect['verdict'] == 'DEFECTO' and defect['detections'][0]['label'] == 'deflexion', defect
+          for result in (ok, defect):
+              assert result['mode'] == 'c' and result['model_version'] == info['model_version'], result
+          PY
       - name: Publicar en GHCR (solo main)
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |

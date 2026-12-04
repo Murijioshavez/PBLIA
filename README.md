@@ -3,7 +3,7 @@
 **Equipo Sofás** · Diego Emilio García Montano · José Rafael Santos Reyes · Monica Daniela Alvarenga Mejía · Mauricio Alejandro Chávez Funes
 Ingeniería de la IA · Reto IMACASA · Entrega final
 
-> Este README es el documento de evaluación técnica. Por cada punto de la rúbrica dice qué está implementado, dónde está y con qué evidencia. El reporte para IMACASA va aparte (`docs/Reporte_ejecutivo_IMACASA_PC08.pdf`). Las limitaciones van en la sección 6, sin maquillaje.
+> El [reporte final para IMACASA](docs/Entrega_Final_Sofas_PC08.pdf) reúne el contrato, la evidencia y el plan de desarrollo. Este README complementa el reporte con detalles técnicos y de reproducción.
 >
 > **Documentos de entregas anteriores:** `docs/Entrega2_Sofas_PC08.pdf`, `docs/Propuesta_ejecutiva_IMACASA_PC08.pdf`, `docs/entrega2.html` y `docs/img/entrega2/` corresponden a la Entrega 2 (PatchCore sobre machetes terminados con cacha, alcance b). Se conservan como historial; el enfoque vigente es el de este README y del reporte ejecutivo.
 
@@ -31,7 +31,7 @@ En PC08 (Enderezado) el operario endereza la hoja a ojo y mide con pie de rey el
 
 | Componente (pts)                         | Estado              | Dónde está y evidencia                                                                                                                                                                                                                                                                                        |
 | ---------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Servicio de inferencia en Docker (20)    | ✅ Implementado     | `inference-service/`: FastAPI con `/health`, `/info` (Basic) y `/predict` (multipart, campo `file`), **modo c** con `label` y `measurements`. Imagen construida y probada con `curl` (sección 3). Túnel ngrok con dominio fijo en `docker compose --profile tunnel`.                                          |
+| Servicio de inferencia en Docker (20)    | ✅ Implementado     | `inference-service/`: FastAPI con `/health`, `/info` (Basic) y `/predict` (multipart, campo `file`), **modo c** con `label` y `measurements`. Imagen construida y probada en local y por HTTPS con el perfil `quick-tunnel` (sección 3). El perfil `tunnel` admite ngrok con dominio fijo.                    |
 | Demo del modelo de visión (15)           | ✅ Implementado     | Modelo de superficie entrenado con las hojas de la visita, medición validada en 90 imágenes con verdad conocida y medición de campo probada en 47 fotos reales de planta (11 hojas). Resultados en la sección 5.3, figuras en `reports/fig_demo.png`, `reports/fig_evaluacion.png` y `reports/fig_campo.png`. |
 | CI/CD (parte de MLOps, 20)               | ✅ Implementado     | `.github/workflows/inference-service.yml`: ruff, 41 pruebas (contrato, modo c, regresión de medición ≤ 0.2 mm, medición de campo, modelo), compuerta de métricas, build Docker, prueba de humo y publicación en GHCR desde `main`.                                                                            |
 | Versionado de datos y modelos            | ✅ Implementado     | DVC (`data/raw.dvc`, `dvc.yaml` con 3 etapas, `dvc.lock`, `params.yaml`) + MLflow (experimento `pc08-enderezado`, modelo registrado `pc08-superficie` con alias `champion`). `model_version` y `data_version` en cada respuesta.                                                                              |
@@ -39,17 +39,32 @@ En PC08 (Enderezado) el operario endereza la hoja a ojo y mide con pie de rey el
 | Esquema de implementación en planta (10) | ✅ Documentado      | Sección 8 y reporte ejecutivo.                                                                                                                                                                                                                                                                                |
 | Plan de desarrollo a 6 meses (15)        | ✅ Documentado      | Sección 9.                                                                                                                                                                                                                                                                                                    |
 | Estimación de datos para producción (10) | ✅ Documentado      | Sección 10.                                                                                                                                                                                                                                                                                                   |
-| Integración de las 3 estaciones (5)      | ✅ Documentado      | Sección 8.2. La UI web (Laravel + React) ya muestra las 3 estaciones.                                                                                                                                                                                                                                         |
+| Integración de las 3 estaciones (5)      | ✅ Documentado      | Sección 8.2. La demo muestra las tres estaciones. La inferencia real corresponde a PC08; PC10 y PC12 operan en modo demostración.                                                                                                                                                                             |
 
 ---
 
 ## 3. Cómo correr el servicio
 
+### Aplicación completa en Docker
+
+Desde la raíz del repositorio:
+
+```bash
+docker compose up -d --build --wait
+```
+
+Abre `http://127.0.0.1:8080/login` e ingresa con `inspector@imacasa.test` y la contraseña local de demostración `imacasa2026`. Puedes definir `DOCKER_DEMO_PASSWORD` antes del primer arranque para elegir otra. Si el puerto está ocupado, configura `DOCKER_APP_PORT` antes de levantar Compose.
+
+El `Dockerfile` raíz usa PHP 8.5 con Apache, instala las dependencias de Laravel con Composer a partir de `composer.lock` y compila la interfaz con Node y `npm ci`. El servicio `app` genera la clave de Laravel, migra SQLite y prepara la demo en el primer arranque. Los datos y las fotos persisten en un volumen de Docker independiente de la instalación local. El servicio `inference` incluye el modelo PC08 y Laravel lo consulta por la red interna de Compose.
+
+### Solo el servicio de inferencia
+
 ```bash
 cd inference-service
-cp .env.example .env              # API_USER, API_PASSWORD, T_MM, NGROK_AUTHTOKEN, NGROK_DOMAIN
-docker compose up -d --build      # local en :8000
-docker compose --profile tunnel up -d   # además, túnel ngrok con dominio fijo
+cp .env.example .env              # establecer API_USER y API_PASSWORD antes de arrancar
+docker compose up -d --build --wait  # API en 127.0.0.1:8012, interfaz Laravel aparte
+docker compose --profile quick-tunnel up -d --wait
+docker compose logs quick-tunnel    # URL HTTPS temporal para la prueba en vivo
 
 curl -i https://<url-del-tunel>/health                          # 200
 curl -i https://<url-del-tunel>/info                            # 401
@@ -58,7 +73,11 @@ curl -u <usuario>:<contraseña> -F "file=@samples/perfil_defecto_4.0mm.png" http
 # opcionales: -F view=perfil|superior|superficie   -F h0_mm=1.2
 ```
 
-Las credenciales no se guardan en el repositorio: van en `.env`, excluido por `.gitignore`. Cambiar la tolerancia a la meta de planta es `T_MM=2.0` en `.env`, sin tocar código.
+Las credenciales se configuran en `.env`, excluido por `.gitignore`. Para un dominio fijo, configura `NGROK_AUTHTOKEN` y `NGROK_DOMAIN` y usa `docker compose --profile tunnel up -d --wait`. El túnel rápido cambia de URL al volver a crearse. Para conectar la interfaz local, configura `INFERENCE_URL=http://127.0.0.1:8012`, `INFERENCE_STATION=PC08`, `INFERENCE_USER` e `INFERENCE_PASSWORD` en el `.env` de Laravel.
+
+El contenedor incluye `superficie-1.1.0-marcas-piloto`, con dos clasificadores supervisados para manchas y marcas lineales. Sus alertas se envían a revisión manual. Los cuatro aciertos de localización corresponden a fotos de ajuste. La foto anotada reservada quedó fuera de la caja. La tarjeta del modelo conserva la procedencia del modelo base y de los pesos del piloto.
+
+La [evidencia de Docker y HTTPS](inference-service/reports/evidencia-demo-docker.json) contiene los códigos HTTP y las respuestas JSON de las muestras, sin credenciales.
 
 Muestras para la prueba en vivo (`samples/`, ninguna muestra personas):
 
@@ -278,9 +297,16 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db   # experimento y registro
 | Pipeline     | `dvc.yaml`: `prepare` → `train` → `evaluate`, con dependencias y parámetros (`params.yaml`) declarados. `dvc.lock` fija los hashes de la corrida entregada                                                                                                           |
 | Modelos      | `models/superficie-1.0.0/` (modelo, tarjeta y manifiesto) en git. En MLflow, cada entrenamiento es un _run_ con parámetros, métricas y artefactos, y el modelo se registra como `pc08-superficie`                                                                    |
 | Promoción    | `evaluate.py` aplica la compuerta (error de medición ≤ U en el rango útil, 0 errores graves, falsos rechazos ≤ 20 %) y solo entonces asigna el alias `champion` a la versión                                                                                         |
-| Trazabilidad | Cada respuesta incluye `model_version` y `data_version`. Con `git checkout <sha> && dvc checkout` se reproduce cualquier veredicto                                                                                                                                   |
+| Trazabilidad | Cada respuesta incluye `model_version` y `data_version`. El repositorio incluye los modelos ejecutables. Para reproducir el ajuste se requieren los datos originales                                                                                                 |
 
 Evidencia: capturas del experimento, del _run_ y del registro en `inference-service/reports/mlflow/`.
+
+El [manifiesto del piloto](inference-service/models/superficie-1.1.0-marcas-piloto/annotations.json) registra anotaciones, grupos, umbrales y SHA-256. Para repetir el ajuste con acceso a las fotos privadas, desde `inference-service`:
+
+```bash
+python -m scripts.train_surface_marks models/superficie-1.1.0-marcas-piloto/annotations.json \
+  models/superficie-1.0.0 <carpeta-de-salida> --images-dir <carpeta-de-fotos>
+```
 
 ### 7.3 Política de reentrenamiento (estudio razonado)
 
@@ -308,7 +334,7 @@ Estación cerrada junto a la mesa de mármol: cuna con topes y galga de 3 mm, c�
 
 ### 8.2 Tres estaciones
 
-Una sola imagen Docker; cambia la variable `STATION` y el directorio del modelo. Cada estación envía veredicto e imagen al servidor central (`POST /api/v1/inspections`, token por dispositivo, cola local si cae la red). La UI web agrupa PC08, PC10 y PC12; un defecto compartido entre estaciones es un solo registro del catálogo (relación N:M).
+El diseño contempla un contenedor por estación, con configuración, captura y modelo validados para su propio proceso. Cada estación envía veredicto e imagen al servidor central (`POST /api/v1/inspections`, token por dispositivo y cola local ante cortes de red). El catálogo admite defectos compartidos entre estaciones. La demo muestra las tres estaciones. PC08 usa el servicio de inferencia real. PC10 y PC12 muestran resultados simulados hasta que se validen sus modelos.
 
 ---
 

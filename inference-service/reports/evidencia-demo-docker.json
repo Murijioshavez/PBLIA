@@ -1,0 +1,326 @@
+{
+  "container": {
+    "health": 200,
+    "info_without_auth": 401,
+    "info": 200,
+    "metadata": {
+      "team": "Sofás",
+      "station": "PC08",
+      "mode": "c",
+      "api_version": "1.0.0",
+      "timestamp": "2026-12-03T22:01:21-06:00",
+      "labels": [
+        "deflexion",
+        "panda",
+        "torcida",
+        "enconchado",
+        "mancha_superficial",
+        "marca_lineal"
+      ],
+      "views": [
+        "perfil",
+        "superior",
+        "superficie"
+      ],
+      "model_version": "superficie-1.1.0-marcas-piloto",
+      "data_version": "marcas-ba1ca3c42c75",
+      "tolerancias": {
+        "t_mm": 3.0,
+        "u_mm": 0.2,
+        "panda_mm": 6.0,
+        "t_torcida_mm": 3.0,
+        "deformacion_max_mm": 3.0
+      },
+      "superficie_umbral": 4.386559596529691,
+      "modelo": "Medición geométrica, anomalías de superficie y localización supervisada de manchas y marcas lineales"
+    },
+    "cases": {
+      "ok": {
+        "sample": "superficie_ok_DSC00475.png",
+        "http": 200,
+        "response": {
+          "verdict": "OK",
+          "confidence": 0.94,
+          "mode": "c",
+          "detections": [],
+          "measurements": {
+            "view": "superficie",
+            "metodo": "anomalias_una_clase",
+            "puntaje": 1.373,
+            "umbral": 4.387,
+            "decision": "aprobado",
+            "vista_detectada_automaticamente": true
+          },
+          "image_size": [
+            3000,
+            160
+          ],
+          "inference_ms": 374.5,
+          "model_version": "superficie-1.1.0-marcas-piloto",
+          "data_version": "marcas-ba1ca3c42c75"
+        }
+      },
+      "defecto": {
+        "sample": "perfil_defecto_4.0mm.png",
+        "http": 200,
+        "response": {
+          "verdict": "DEFECTO",
+          "confidence": 0.96,
+          "mode": "c",
+          "detections": [
+            {
+              "bbox": [
+                556,
+                374,
+                723,
+                35
+              ],
+              "score": 0.96,
+              "label": "deflexion"
+            }
+          ],
+          "measurements": {
+            "view": "perfil",
+            "metodo": "contraluz",
+            "tolerancia_mm": 3.0,
+            "incertidumbre_mm": 0.2,
+            "deflexion_mm": 4.012,
+            "deflexion_px": 14.92,
+            "mm_por_px": 0.269,
+            "escala": "galga",
+            "x_max_px": 937,
+            "ruido_mesa_px": 0.087,
+            "decision": "rechazo",
+            "vista_detectada_automaticamente": true
+          },
+          "image_size": [
+            1600,
+            500
+          ],
+          "inference_ms": 150.1,
+          "model_version": "superficie-1.1.0-marcas-piloto",
+          "data_version": "marcas-ba1ca3c42c75"
+        }
+      },
+      "limitacion": {
+        "sample": "perfil_foto_campo_DSC00476.jpg",
+        "http": 200,
+        "response": {
+          "verdict": "DEFECTO",
+          "confidence": 0.3,
+          "mode": "c",
+          "detections": [
+            {
+              "bbox": [
+                1772,
+                0,
+                160,
+                64
+              ],
+              "score": 0.3,
+              "label": "deflexion"
+            }
+          ],
+          "measurements": {
+            "view": "perfil",
+            "metodo": "campo",
+            "tolerancia_mm": 3.0,
+            "incertidumbre_mm": 0.2,
+            "deflexion_px": 24.43,
+            "deflexion_mm": null,
+            "decision": "revision_manual",
+            "motivo": "sin contraluz ni galga: valor en píxeles, no certificable en mm",
+            "vista_detectada_automaticamente": false
+          },
+          "image_size": [
+            4896,
+            400
+          ],
+          "inference_ms": 112.8,
+          "model_version": "superficie-1.1.0-marcas-piloto",
+          "data_version": "marcas-ba1ca3c42c75"
+        }
+      },
+      "mancha_real": {
+        "sample": "DSC00462.JPG",
+        "http": 200,
+        "response": {
+          "verdict": "DEFECTO",
+          "confidence": 0.5,
+          "mode": "c",
+          "detections": [
+            {
+              "bbox": [
+                2200,
+                3127,
+                47,
+                90
+              ],
+              "score": 1.0,
+              "label": "mancha_superficial"
+            }
+          ],
+          "measurements": {
+            "view": "superficie",
+            "metodo": "marcas_superficiales_supervisadas",
+            "puntaje": 15.552,
+            "umbral": 4.387,
+            "decision": "revision_manual",
+            "vista_detectada_automaticamente": true
+          },
+          "image_size": [
+            3672,
+            4896
+          ],
+          "inference_ms": 1472.5,
+          "model_version": "superficie-1.1.0-marcas-piloto",
+          "data_version": "marcas-ba1ca3c42c75"
+        }
+      }
+    }
+  },
+  "https": {
+    "health": 200,
+    "info_without_auth": 401,
+    "info": 200,
+    "metadata": {
+      "team": "Sofás",
+      "station": "PC08",
+      "mode": "c",
+      "api_version": "1.0.0",
+      "timestamp": "2026-12-03T22:01:23-06:00",
+      "labels": [
+        "deflexion",
+        "panda",
+        "torcida",
+        "enconchado",
+        "mancha_superficial",
+        "marca_lineal"
+      ],
+      "views": [
+        "perfil",
+        "superior",
+        "superficie"
+      ],
+      "model_version": "superficie-1.1.0-marcas-piloto",
+      "data_version": "marcas-ba1ca3c42c75",
+      "tolerancias": {
+        "t_mm": 3.0,
+        "u_mm": 0.2,
+        "panda_mm": 6.0,
+        "t_torcida_mm": 3.0,
+        "deformacion_max_mm": 3.0
+      },
+      "superficie_umbral": 4.386559596529691,
+      "modelo": "Medición geométrica, anomalías de superficie y localización supervisada de manchas y marcas lineales"
+    },
+    "cases": {
+      "ok": {
+        "sample": "superficie_ok_DSC00475.png",
+        "http": 200,
+        "response": {
+          "verdict": "OK",
+          "confidence": 0.94,
+          "mode": "c",
+          "detections": [],
+          "measurements": {
+            "view": "superficie",
+            "metodo": "anomalias_una_clase",
+            "puntaje": 1.373,
+            "umbral": 4.387,
+            "decision": "aprobado",
+            "vista_detectada_automaticamente": true
+          },
+          "image_size": [
+            3000,
+            160
+          ],
+          "inference_ms": 326.4,
+          "model_version": "superficie-1.1.0-marcas-piloto",
+          "data_version": "marcas-ba1ca3c42c75"
+        }
+      },
+      "defecto": {
+        "sample": "perfil_defecto_4.0mm.png",
+        "http": 200,
+        "response": {
+          "verdict": "DEFECTO",
+          "confidence": 0.96,
+          "mode": "c",
+          "detections": [
+            {
+              "bbox": [
+                556,
+                374,
+                723,
+                35
+              ],
+              "score": 0.96,
+              "label": "deflexion"
+            }
+          ],
+          "measurements": {
+            "view": "perfil",
+            "metodo": "contraluz",
+            "tolerancia_mm": 3.0,
+            "incertidumbre_mm": 0.2,
+            "deflexion_mm": 4.012,
+            "deflexion_px": 14.92,
+            "mm_por_px": 0.269,
+            "escala": "galga",
+            "x_max_px": 937,
+            "ruido_mesa_px": 0.087,
+            "decision": "rechazo",
+            "vista_detectada_automaticamente": true
+          },
+          "image_size": [
+            1600,
+            500
+          ],
+          "inference_ms": 169.1,
+          "model_version": "superficie-1.1.0-marcas-piloto",
+          "data_version": "marcas-ba1ca3c42c75"
+        }
+      },
+      "limitacion": {
+        "sample": "perfil_foto_campo_DSC00476.jpg",
+        "http": 200,
+        "response": {
+          "verdict": "DEFECTO",
+          "confidence": 0.3,
+          "mode": "c",
+          "detections": [
+            {
+              "bbox": [
+                1772,
+                0,
+                160,
+                64
+              ],
+              "score": 0.3,
+              "label": "deflexion"
+            }
+          ],
+          "measurements": {
+            "view": "perfil",
+            "metodo": "campo",
+            "tolerancia_mm": 3.0,
+            "incertidumbre_mm": 0.2,
+            "deflexion_px": 24.43,
+            "deflexion_mm": null,
+            "decision": "revision_manual",
+            "motivo": "sin contraluz ni galga: valor en píxeles, no certificable en mm",
+            "vista_detectada_automaticamente": false
+          },
+          "image_size": [
+            4896,
+            400
+          ],
+          "inference_ms": 107.5,
+          "model_version": "superficie-1.1.0-marcas-piloto",
+          "data_version": "marcas-ba1ca3c42c75"
+        }
+      }
+    }
+  }
+}

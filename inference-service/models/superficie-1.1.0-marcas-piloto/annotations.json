@@ -1,0 +1,161 @@
+{
+  "model_version": "superficie-1.1.0-marcas-piloto",
+  "thresholds": {
+    "mancha_superficial": {
+      "threshold": 0.9
+    },
+    "marca_lineal": {
+      "threshold": 0.9,
+      "fine_threshold": 0.95
+    }
+  },
+  "images": [
+    {
+      "path": "DSC00459.JPG",
+      "group": "camara",
+      "role": "review",
+      "marks": [],
+      "sha256": "30aa93a3bf5cd00132180d5f46fc13587c1a1649fccee8546fd3f56536b11161"
+    },
+    {
+      "path": "DSC00461 (1).JPG",
+      "group": "camara",
+      "role": "train",
+      "marks": [
+        {
+          "label": "mancha_superficial",
+          "bounds": [
+            0.595,
+            0.634,
+            0.605,
+            0.646
+          ]
+        }
+      ],
+      "sha256": "cf6dec65ba23043267a423b5a54a6c09ebf41bbfd7ff1ebe55f08aa24ef797e5"
+    },
+    {
+      "path": "DSC00462.JPG",
+      "group": "camara",
+      "role": "train",
+      "marks": [
+        {
+          "label": "mancha_superficial",
+          "bounds": [
+            0.603,
+            0.642,
+            0.61,
+            0.654
+          ]
+        },
+        {
+          "label": "mancha_superficial",
+          "bounds": [
+            0.581,
+            0.615,
+            0.589,
+            0.622
+          ]
+        }
+      ],
+      "sha256": "989f9e5c7a3c42a67d41e3b34ec98baab7b2885b6a0a0bbf79b80bcf4e38abb0"
+    },
+    {
+      "path": "DSC00464.JPG",
+      "group": "camara",
+      "role": "review",
+      "marks": [
+        {
+          "label": "mancha_superficial",
+          "bounds": [
+            0.576,
+            0.599,
+            0.591,
+            0.614
+          ]
+        }
+      ],
+      "sha256": "7df0150ab256c8c4622f2f69534ecabb11d4dbbf45fad16f0cf951ac7b3ff786"
+    },
+    {
+      "path": "WhatsApp Image 2026-11-28 at 11.55.39 PM.jpeg",
+      "group": "whatsapp",
+      "role": "train",
+      "marks": [
+        {
+          "label": "marca_lineal",
+          "bounds": [
+            0.476,
+            0.352,
+            0.523,
+            0.356
+          ]
+        }
+      ],
+      "sha256": "64b60875ac0785a1ca4146419ca862e5b10bf57a109241e2c85dc646db2d1309"
+    },
+    {
+      "path": "WhatsApp Image 2026-11-28 at 11.55.40 PM (1).jpeg",
+      "group": "whatsapp",
+      "role": "review",
+      "marks": [],
+      "sha256": "3f4da4999e5f8df673458f0a79984c8a606be6dfc7753e5b096f8a1ca6b29a82"
+    },
+    {
+      "path": "WhatsApp Image 2026-11-28 at 11.55.42 PM.jpeg",
+      "group": "whatsapp",
+      "role": "train",
+      "marks": [
+        {
+          "label": "marca_lineal",
+          "bounds": [
+            0.367,
+            0.48,
+            0.476,
+            0.483
+          ]
+        },
+        {
+          "label": "marca_lineal",
+          "bounds": [
+            0.5,
+            0.483,
+            0.651,
+            0.486
+          ]
+        },
+        {
+          "label": "marca_lineal",
+          "bounds": [
+            0.66,
+            0.484,
+            0.757,
+            0.487
+          ]
+        }
+      ],
+      "sha256": "192f16e4e89e5443a39c192f6ac1c2e6bdd0b3b50a742ac958fc14d0fd8d6b9c"
+    },
+    {
+      "path": "WhatsApp Image 2026-11-28 at 11.55.40 PM.jpeg",
+      "group": "whatsapp",
+      "role": "review",
+      "marks": [],
+      "sha256": "31579f996bfc2ff6fc547558af1ec8d9a2e25aa472c5a08e4218604c1f218987"
+    },
+    {
+      "path": "../../samples/superficie_ok_DSC00475.png",
+      "group": "control-repositorio",
+      "role": "control",
+      "marks": [],
+      "sha256": "a7e18a8d58d4453ca37fc11ab0ad30f50b23bdc68f44be3d2e9451725e8f132e"
+    },
+    {
+      "path": "../../samples/superficie_bandas_sinteticas.png",
+      "group": "control-repositorio",
+      "role": "control",
+      "marks": [],
+      "sha256": "d559abbb8557c46634d78df622d16d519feca3b870824c10882bb6bca4c61d7b"
+    }
+  ]
+}

@@ -58,8 +58,11 @@ def health():
 @app.get("/info")
 def info(_: str = Depends(check_auth)):
     return {
+        "team": "Sofás",
         "station": settings.station,
         "mode": "c",
+        "api_version": app.version,
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "labels": [*LABELS, *(surface_marks.classifiers if surface_marks else ())],
         "views": list(VIEWS),
         "model_version": MODEL_VERSION,

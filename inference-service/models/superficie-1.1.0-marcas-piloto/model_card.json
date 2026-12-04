@@ -1,0 +1,19 @@
+{
+  "model_version": "superficie-1.1.0-marcas-piloto",
+  "data_version": "marcas-ba1ca3c42c75",
+  "baseline_version": "superficie-1.0.0",
+  "baseline_data_version": "cb5395016e73",
+  "type": "Medición geométrica, anomalías de superficie y localización supervisada de manchas y marcas lineales",
+  "surface_marks": {
+    "training_images": 4,
+    "review_images": 4,
+    "annotated_images": 5,
+    "baseline_localizations": 0,
+    "pilot_localizations": 4,
+    "thresholds": {
+      "mancha_superficial": { "threshold": 0.9 },
+      "marca_lineal": { "threshold": 0.9, "fine_threshold": 0.95 }
+    },
+    "validation": "Los cuatro aciertos se obtuvieron en fotos de ajuste. La foto anotada reservada no se localizó. No hay validación con hojas físicas independientes."
+  }
+}
