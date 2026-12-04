@@ -19,9 +19,11 @@ use RuntimeException;
  */
 class RemoteInference
 {
-    public function enabled(): bool
+    public function enabled(string $stationCode): bool
     {
-        return filled(config('inspection.inference.url'));
+        $station = config('inspection.inference.station');
+
+        return filled(config('inspection.inference.url')) && (blank($station) || $station === $stationCode);
     }
 
     /**
@@ -91,6 +93,7 @@ class RemoteInference
             'panda' => 'panda',
             'torcida' => 'torcido',
             'enconchado' => 'enconchado',
+            'mancha_superficial', 'marca_lineal' => $label,
             default => null,
         };
 

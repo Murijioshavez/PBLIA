@@ -57,6 +57,8 @@ class StationCatalogSeeder extends Seeder
             ['enconchado', 'Enconchado', Viability::Instrument, null, 'Galga + mármol (deformación transversal fuera de plano)', ['PC08']],
             ['torcido', 'Torcido', Viability::CvSpecial, 'Medición geométrica (visión clásica)', self::PROFILE, ['PC08']],
             ['mal_pulido', 'Mal pulido', Viability::Cv2d, 'Clasificación / detección de anomalías', self::SURFACE, ['PC08']],
+            ['mancha_superficial', 'Mancha superficial', Viability::Cv2d, 'Localización de marcas para revisión', self::SURFACE, ['PC08']],
+            ['marca_lineal', 'Marca lineal', Viability::Cv2d, 'Localización de marcas para revisión', self::SURFACE, ['PC08']],
             ['hoja_ampollada_quemada', 'Hoja ampollada/quemada', Viability::Cv2d, 'Segmentación', self::SURFACE.' (color calibrado)', ['PC08']],
             ['deflexion', 'Deflexión (despegue > T)', Viability::CvSpecial, 'Medición geométrica (visión clásica)', self::PROFILE.' + galga de 3 mm', ['PC08']],
             ['panda', 'Hoja panda', Viability::CvSpecial, 'Medición geométrica (visión clásica)', self::PROFILE.' + galga de 3 mm', ['PC08']],

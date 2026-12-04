@@ -22,11 +22,14 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from app import measure
 from app.config import LABELS, VIEWS, get_settings, load_card
 from app.surface import SurfaceModel
+from app.surface_marks import SurfaceMarks
 
 settings = get_settings()
 card = load_card(settings.model_dir)
 _model_file = settings.model_dir / "model.json"
 surface_model = SurfaceModel.load(_model_file) if _model_file.exists() else None
+_marks_file = settings.model_dir / "surface_marks.json"
+surface_marks = SurfaceMarks.load(_marks_file) if _marks_file.exists() else None
 MODEL_VERSION = card.get("model_version", "sin-modelo")
 DATA_VERSION = card.get("data_version", "sin-datos")
 LOG_FILE = Path(__file__).resolve().parent.parent / "logs" / "predictions.jsonl"
@@ -57,7 +60,7 @@ def info(_: str = Depends(check_auth)):
     return {
         "station": settings.station,
         "mode": "c",
-        "labels": list(LABELS),
+        "labels": [*LABELS, *(surface_marks.classifiers if surface_marks else ())],
         "views": list(VIEWS),
         "model_version": MODEL_VERSION,
         "data_version": DATA_VERSION,
@@ -172,6 +175,9 @@ def _surface(img):
         "umbral": round(thr, 3),
         "decision": "rechazo" if anomalo else "aprobado",
     }
+    if surface_marks is not None and (marks := surface_marks.detect(img)):
+        meas.update({"decision": "revision_manual", "metodo": "marcas_superficiales_supervisadas"})
+        return "DEFECTO", 0.5, marks, meas
     # confianza: logística de la razón puntaje/umbral
     conf = float(round(1 / (1 + np.exp(-4 * (score / thr - 1))), 3))
     if anomalo:

@@ -68,6 +68,7 @@ return [
 
     'inference' => [
         'url' => env('INFERENCE_URL'),
+        'station' => env('INFERENCE_STATION'),
         'user' => env('INFERENCE_USER', 'imacasa'),
         'password' => env('INFERENCE_PASSWORD'),
         'timeout' => (int) env('INFERENCE_TIMEOUT', 30),

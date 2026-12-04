@@ -91,7 +91,7 @@ class InspectionController extends Controller
         $contents = (string) $image->get();
 
         try {
-            $result = $remote->enabled()
+            $result = $remote->enabled($station->code)
                 ? $remote->infer($contents, $image->getClientOriginalName() ?: 'pieza.jpg')
                 : $mock->infer($station, $contents);
         } catch (RuntimeException $e) {
@@ -110,11 +110,14 @@ class InspectionController extends Controller
             deviceId: 'ui-upload',
         );
 
+        $needsReview = ($result['meta']['measurements']['decision'] ?? null) === 'revision_manual';
+        $defectName = $inspection->defectType?->name ?? 'anomalía detectada';
+
         Inertia::flash('toast', [
             'type' => $inspection->verdict === Verdict::Ok ? 'success' : 'warning',
             'message' => $inspection->verdict === Verdict::Ok
                 ? 'Pieza OK'
-                : 'Defecto: '.($inspection->defect_type_id !== null ? $inspection->defectType->name : 'anomalía detectada'),
+                : ($needsReview ? 'Revisión manual: ' : 'Defecto: ').$defectName,
         ]);
 
         return to_route('live', ['current_team' => $this->teamSlug($request), 'station' => $station->code]);
