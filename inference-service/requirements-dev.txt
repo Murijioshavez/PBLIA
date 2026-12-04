@@ -1,4 +1,9 @@
 -r requirements.txt
-pytest==9.2.0
+pytest==9.1.1
 httpx==0.29.0
 ruff==0.17.6
+# entrenamiento, evaluación y versionado
+mlflow==3.18.0
+dvc==3.67.1
+matplotlib==3.11.2
+pandas==3.0.5

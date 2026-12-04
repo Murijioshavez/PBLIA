@@ -1,0 +1,49 @@
+{
+ "model_version": "superficie-1.0.0",
+ "data_version": "cb5395016e73",
+ "type": "Gaussiana de una clase (Mahalanobis) sobre descriptores de brillo por parche",
+ "features": [
+  "banding",
+  "textura",
+  "grad_lp",
+  "curv_lp",
+  "direccion",
+  "saturacion",
+  "sombra"
+ ],
+ "trained_on": {
+  "ok_images": 5,
+  "hojas": 5,
+  "tiles": 984
+ },
+ "threshold": {
+  "value": 4.3866,
+  "rule": "cuantil 0.95 de puntajes OK en validación LOIO x 1.0",
+  "loio_ok_scores": {
+   "superficie/ok/DSC00437_hoja.png": 1.525,
+   "superficie/ok/DSC00455_hoja.png": 1.856,
+   "superficie/ok/DSC00463_hoja_inferior.png": 2.341,
+   "superficie/ok/DSC00464_hoja_inferior.png": 4.898,
+   "superficie/ok/DSC00475_cara.png": 1.47
+  }
+ },
+ "medicion": {
+  "t_mm": 3.0,
+  "u_mm": 0.2,
+  "panda_mm": 6.0,
+  "deformacion_max_mm": 3.0,
+  "galga_mm": 3.0,
+  "galga_roi_frac": 0.12,
+  "mm_por_px_perfil": 0.27,
+  "mm_por_px_superior": 0.27,
+  "t_torcida_mm": 3.0
+ },
+ "git_sha": "231ee2c",
+ "trained_at": "2026-12-03T23:40:52+00:00",
+ "limitations": [
+  "5 imágenes OK de superficie de una sola visita con luz no controlada: el umbral es provisional.",
+  "Las 48 fotos de campo (data/raw/campo) miden despegue, no superficie: la hoja se ve de canto.",
+  "Aumentos probados (6 y 12 por imagen): no mejoran la separación OK/sospechosa; quedan en 0.",
+  "No hay hojas con enconchado confirmado por planta; la evaluación de defectos es sintética o sospechosa."
+ ]
+}

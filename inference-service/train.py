@@ -1,159 +1,144 @@
-"""Train (fit) the PatchCore memory bank and calibrate the threshold.
+"""Etapa 2 (DVC): entrena el modelo de superficie con hojas OK y elige el umbral.
 
-    python train.py                      # uses data/split.json
-    python train.py --promote            # also copy the result to models/current
-
-Writes models/<model_version>/ with:
-  memory_bank.npy  coreset of OK patch descriptors (float16)
-  model_card.json  threshold, data_version, metrics, split sizes, params
-  data_manifest.json  sha256 of every image used (train + val)
-
-The data_version is a hash of that manifest, so any verdict returned by the
-API (which echoes model_version and data_version) can be traced back to the
-exact images used. If MLflow is installed the run is also logged to ./mlruns.
+Umbral = cuantil q de los puntajes de imágenes OK no vistas (validación dejando una
+imagen fuera, LOIO) x margen. Registra parámetros, métricas y artefactos en MLflow.
 """
 
 from __future__ import annotations
 
-import argparse
-import hashlib
 import json
+import os
 import shutil
-import statistics
-from datetime import UTC, datetime
+import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
+import cv2
 import numpy as np
+import yaml
 
-from app.model import PatchCore, load_image
+from app.surface import FEATURES, SurfaceModel, augment, image_features
 
 ROOT = Path(__file__).resolve().parent
+TRACKING = os.getenv("MLFLOW_TRACKING_URI", f"sqlite:///{ROOT / 'mlflow.db'}")
+EXPERIMENT = "pc08-enderezado"
+REGISTERED = "pc08-superficie"
 
 
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def manifest(image_dir: Path, names: list[str]) -> list[dict]:
-    return [{"file": n, "sha256": sha256(image_dir / n)} for n in sorted(names)]
+def git_sha() -> str:
+    try:
+        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
+    except Exception:
+        return "sin-git"
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--images", default="data/images/piezas")
-    ap.add_argument("--split", default="data/split.json")
-    ap.add_argument("--synthetic", default="data/images/sinteticos", help="synthetic defects for the test report")
-    ap.add_argument("--image-size", type=int, default=448)
-    ap.add_argument("--coreset", type=int, default=8000)
-    ap.add_argument("--no-mask", action="store_true", help="score the whole image, background included")
-    ap.add_argument(
-        "--target-fpr",
-        type=float,
-        default=0.10,
-        help="accepted false-alarm rate on OK validation pieces; threshold = (1 - fpr) quantile of their scores",
-    )
-    ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--promote", action="store_true", help="copy to models/current")
-    ap.add_argument("--recalibrate", help="existing model dir: keep its memory bank, only recompute the threshold")
-    args = ap.parse_args()
+    params = yaml.safe_load((ROOT / "params.yaml").read_text())
+    sp = params["superficie"]
+    manifest = json.loads((ROOT / "data/processed/manifest.json").read_text())
+    ok = [i for i in manifest["items"] if i["vista"] == "superficie" and i["clase"] == "ok"]
+    feats, aug = {}, {}
+    n_aug = int(sp.get("aumentos", 0))
+    for k, it in enumerate(ok):
+        img = cv2.imread(str(ROOT / "data/raw" / it["path"]), cv2.IMREAD_GRAYSCALE)
+        feats[it["path"]] = image_features(img, sp["alto_px"], sp["tile"], sp["stride"])[2]
+        # aumentos: solo entran al ajuste de los pliegues donde la imagen es de entrenamiento
+        aug[it["path"]] = [
+            image_features(a, sp["alto_px"], sp["tile"], sp["stride"])[2]
+            for a in augment(img, n_aug, seed=sp["semilla"] + k)
+        ]
 
-    image_dir = ROOT / args.images
-    split = json.loads((ROOT / args.split).read_text(encoding="utf-8"))
-    train_names, val_names, test_names = split["train"], split["val"], split["test"]
-
-    data_manifest = {"train": manifest(image_dir, train_names), "val": manifest(image_dir, val_names)}
-    data_version = "data-" + hashlib.sha256(json.dumps(data_manifest, sort_keys=True).encode()).hexdigest()[:12]
-
-    if args.recalibrate:
-        print(f"recalibrating {args.recalibrate} (memory bank kept) ...")
-        model = PatchCore.load(ROOT / args.recalibrate)
-    else:
-        print(f"fitting on {len(train_names)} OK images ...")
-        model = PatchCore.fit(
-            [load_image(image_dir / n) for n in train_names],
-            image_size=args.image_size,
-            coreset_size=args.coreset,
-            seed=args.seed,
-            use_mask=not args.no_mask,
+    # validación dejando una hoja física fuera
+    hojas = sorted({i["hoja"] for i in ok})
+    loio = {}
+    for h in hojas:
+        tr = np.vstack(
+            [feats[i["path"]] for i in ok if i["hoja"] != h] + [x for i in ok if i["hoja"] != h for x in aug[i["path"]]]
         )
+        mu, prec = SurfaceModel.fit_gaussian(tr)
+        m = SurfaceModel(mu, prec, 0.0, sp["alto_px"], sp["tile"], sp["stride"])
+        for i in ok:
+            if i["hoja"] == h:
+                loio[i["path"]] = m.image_score_from_features(feats[i["path"]])
+    scores = np.array(list(loio.values()))
+    threshold = float(np.quantile(scores, sp["cuantil_umbral"]) * sp["margen_umbral"])
 
-    # Calibrate the threshold on held-out OK images only (no defect labels needed).
-    # Policy: a missed defect costs more than a false alarm (QA confirms every
-    # verdict), so we accept `target_fpr` false alarms on OK validation pieces.
-    val_scores = [model.score(load_image(image_dir / n)) for n in val_names]
-    threshold = float(np.quantile(val_scores, 1.0 - args.target_fpr))
-    spread = statistics.pstdev(val_scores) or 0.1
-    model.threshold = threshold
-    model.score_scale = spread
-    model.pixel_threshold = threshold * 0.9
+    X = np.vstack(list(feats.values()) + [x for v in aug.values() for x in v])
+    mu, prec = SurfaceModel.fit_gaussian(X)
+    version = f"superficie-{sp['version']}"
+    model = SurfaceModel(mu, prec, threshold, sp["alto_px"], sp["tile"], sp["stride"], version)
 
-    test_scores = [model.score(load_image(image_dir / n)) for n in test_names]
-    metrics = {
-        "val_ok_score_mean": round(statistics.mean(val_scores), 4),
-        "val_ok_score_max": round(max(val_scores), 4),
-        "test_ok_false_positive_rate": round(sum(s > threshold for s in test_scores) / len(test_scores), 4),
-        "test_ok_n": len(test_scores),
+    out = ROOT / "models" / version
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    model.save(out / "model.json")
+    shutil.copy(ROOT / "data/processed/manifest.json", out / "data_manifest.json")
+    card = {
+        "model_version": version,
+        "data_version": manifest["data_version"],
+        "type": "Gaussiana de una clase (Mahalanobis) sobre descriptores de brillo por parche",
+        "features": FEATURES,
+        "trained_on": {"ok_images": len(ok), "hojas": len(hojas), "tiles": int(len(X))},
+        "threshold": {
+            "value": round(threshold, 4),
+            "rule": f"cuantil {sp['cuantil_umbral']} de puntajes OK en validación LOIO x {sp['margen_umbral']}",
+            "loio_ok_scores": {k: round(v, 3) for k, v in loio.items()},
+        },
+        "medicion": params["medicion"],
+        "git_sha": git_sha(),
+        "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "limitations": [
+            "5 imágenes OK de superficie de una sola visita con luz no controlada: el umbral es provisional.",
+            "Las 48 fotos de campo (data/raw/campo) miden despegue, no superficie: la hoja se ve de canto.",
+            "Aumentos probados (6 y 12 por imagen): no mejoran la separación OK/sospechosa; quedan en 0.",
+            "No hay hojas con enconchado confirmado por planta; la evaluación de defectos es sintética o sospechosa.",
+        ],
     }
+    (out / "model_card.json").write_text(json.dumps(card, indent=1, ensure_ascii=False))
+    (ROOT / "models" / "CURRENT").write_text(version + "\n")
 
-    synth_dir = ROOT / args.synthetic
-    labels_file = synth_dir / "labels.json"
-    if labels_file.exists():
-        labels = json.loads(labels_file.read_text(encoding="utf-8"))
-        synth_scores = [model.score(load_image(synth_dir / item["file"])) for item in labels]
-        metrics["synthetic_defect_recall"] = round(sum(s > threshold for s in synth_scores) / len(synth_scores), 4)
-        metrics["synthetic_defect_n"] = len(synth_scores)
+    # ---------------------------------------------------------------- MLflow
+    import mlflow
 
-    trained_at = datetime.now(UTC)
-    model_version = f"patchcore-r18-{trained_at:%Y%m%d}-{data_version[5:11]}"
-    model.meta.update(
-        {
-            "name": "patchcore-resnet18",
-            "model_version": model_version,
-            "data_version": data_version,
-            "trained_at": trained_at.isoformat(),
-            "threshold": round(threshold, 6),
-            "score_scale": round(spread, 6),
-            "pixel_threshold": round(model.pixel_threshold, 6),
-            "train_images": len(train_names),
-            "val_images": len(val_names),
-            "params": {
-                "image_size": model.image_size,
-                "coreset": int(model.meta.get("coreset_size", args.coreset)),
-                "target_fpr": args.target_fpr,
-                "seed": args.seed,
-                "piece_mask": model.use_mask,
-            },
-            "metrics": metrics,
-            "scope": "b (veredicto + bounding boxes, sin clase)",
-        }
-    )
-
-    out = ROOT / "models" / model_version
-    model.save(out)
-    (out / "data_manifest.json").write_text(json.dumps(data_manifest, indent=2), encoding="utf-8")
-    print(json.dumps({"model_version": model_version, "data_version": data_version, **metrics}, indent=2))
-
-    _log_mlflow(model.meta, out)
-
-    if args.promote:
-        current = ROOT / "models" / "current"
-        if current.exists():
-            shutil.rmtree(current)
-        shutil.copytree(out, current)
-        print(f"promoted {model_version} -> models/current")
-
-
-def _log_mlflow(meta: dict, artifact_dir: Path) -> None:
-    try:
-        import mlflow
-    except ImportError:
-        return
-    mlflow.set_tracking_uri(f"file:{ROOT / 'mlruns'}")
-    mlflow.set_experiment("imacasa-pc08-patchcore")
-    with mlflow.start_run(run_name=meta["model_version"]):
-        mlflow.log_params({**meta["params"], "data_version": meta["data_version"]})
-        mlflow.log_metrics({k: v for k, v in meta["metrics"].items() if isinstance(v, (int, float))})
-        mlflow.log_artifacts(str(artifact_dir))
+    mlflow.set_tracking_uri(TRACKING)
+    mlflow.set_experiment(EXPERIMENT)
+    with mlflow.start_run(run_name=f"train-{version}") as run:
+        mlflow.set_tags({"data_version": manifest["data_version"], "git_sha": card["git_sha"], "stage": "train"})
+        mlflow.log_params({f"sup.{k}": v for k, v in sp.items()})
+        mlflow.log_params({f"med.{k}": v for k, v in params["medicion"].items()})
+        mlflow.log_metrics(
+            {
+                "threshold": threshold,
+                "n_ok_images": len(ok),
+                "n_tiles": len(X),
+                "loio_ok_score_max": float(scores.max()),
+                "loio_ok_score_median": float(np.median(scores)),
+            }
+        )
+        mlflow.log_artifacts(str(out), artifact_path="model_files")
+        info = mlflow.pyfunc.log_model(
+            name="model",
+            python_model=str(ROOT / "app" / "mlflow_model.py"),
+            artifacts={"model_json": str(out / "model.json")},
+            code_paths=[str(ROOT / "app")],
+        )
+        mv = mlflow.register_model(info.model_uri, REGISTERED)
+        (ROOT / "reports").mkdir(exist_ok=True)
+        (ROOT / "reports" / "train_run.json").write_text(
+            json.dumps(
+                {
+                    "run_id": run.info.run_id,
+                    "registered_model": REGISTERED,
+                    "model_registry_version": mv.version,
+                    "model_version": version,
+                    "threshold": threshold,
+                },
+                indent=1,
+            )
+        )
+    short = {k.split("/")[-1]: round(v, 2) for k, v in loio.items()}
+    print(f"{version}: umbral={threshold:.3f}  LOIO OK={short}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,23 @@
+# Parámetros versionados (DVC los rastrea; el servicio los lee al arrancar).
+# Las variables de entorno con el mismo nombre en mayúsculas los sobrescriben (p. ej. T_MM=2.0).
+medicion:
+  t_mm: 3.0              # tolerancia de despegue hoy (meta de planta: 2.0)
+  u_mm: 0.2              # incertidumbre objetivo -> banda de guarda
+  panda_mm: 6.0          # despegue a partir del cual la hoja se clasifica como "panda" (a confirmar con planta)
+  deformacion_max_mm: 3.0  # regla h1 - h0 <= 3 mm
+  galga_mm: 3.0          # altura de la galga fija en la estación
+  galga_roi_frac: 0.12   # la galga vive en el 12 % izquierdo de la vista de perfil
+  mm_por_px_perfil: 0.27 # respaldo si no se detecta la galga (cámara 5 MP)
+  mm_por_px_superior: 0.27
+  t_torcida_mm: 3.0
+superficie:
+  alto_px: 128
+  tile: 64
+  stride: 32
+  cuantil_umbral: 0.95   # umbral = cuantil de los puntajes OK en validación dejando-una-imagen-fuera
+  margen_umbral: 1.00
+  semilla: 7
+  aumentos: 0            # aumentos por imagen OK (espejo, giro, recorte, gamma, ruido). Probado 6 y 12: no mejora -> 0
+  version: "1.0.0"
+campo:
+  x_max_frac: 0.88       # la hoja se analiza hasta el 88 % del ancho (después empieza la pared lateral)

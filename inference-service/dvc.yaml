@@ -1,0 +1,51 @@
+stages:
+  prepare:
+    cmd: python -m scripts.prepare
+    deps:
+      - scripts/prepare.py
+      - data/raw
+    outs:
+      - data/processed/manifest.json
+  train:
+    cmd: python train.py
+    deps:
+      - train.py
+      - app/surface.py
+      - data/processed/manifest.json
+      - data/raw/superficie
+    params:
+      - superficie
+    outs:
+      - models/superficie-1.0.0:
+          cache: false
+      - reports/train_run.json:
+          cache: false
+  evaluate:
+    cmd: python evaluate.py
+    deps:
+      - evaluate.py
+      - app/campo.py
+      - data/raw/campo
+      - app/measure.py
+      - app/synthetic.py
+      - app/surface.py
+      - models/superficie-1.0.0
+      - data/processed/manifest.json
+    params:
+      - medicion
+      - campo
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    plots:
+      - reports/fig_evaluacion.png:
+          cache: false
+      - reports/fig_campo.png:
+          cache: false
+    outs:
+      - reports/eval_medicion.csv:
+          cache: false
+      - reports/eval_superficie.csv:
+          cache: false
+      - reports/eval_campo.csv:
+          cache: false

@@ -1,12 +1,12 @@
 [tool.ruff]
 line-length = 120
-target-version = "py312"
-extend-exclude = ["data", "models", "mlruns"]
+target-version = "py311"
+extend-exclude = ["mlruns", "data"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP"]
-ignore = ["B008"]  # FastAPI dependencies in defaults
+select = ["E", "F", "W", "I", "B"]
+ignore = ["B008"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
