@@ -59,6 +59,8 @@ El `Dockerfile` raíz usa PHP 8.5 con Apache, instala las dependencias de Larave
 
 ### Solo el servicio de inferencia
 
+**Túnel temporal de PC08 para la presentación:** [comprobar `/health`](https://dpi-antibody-other-sell.trycloudflare.com/health). La URL base es `https://dpi-antibody-other-sell.trycloudflare.com`. El enlace cambia al recrear el túnel. `/info` y `/predict` requieren las credenciales de la demo.
+
 ```bash
 cd inference-service
 cp .env.example .env              # establecer API_USER y API_PASSWORD antes de arrancar
